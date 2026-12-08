@@ -13,10 +13,10 @@ function App() {
       <nav style={styles.navbar}>
         <span style={styles.navbarLogo}>ifc2postgis</span>
         <div style={styles.navbarLinks}>
-          <Link to="/" style={styles.navLink}>Home</Link>
-          <Link to="/features" style={styles.navLink}>Features</Link>
-          <Link to="/gallery" style={styles.navLink}>Gallery</Link>
-          <Link to="/download" style={styles.navLink}>Download</Link>
+          <Link to="/" style={styles.navLink} className="active">Home</Link>
+          <Link to="/components" style={styles.navLink}>Components</a>
+          <Link to="/gallery" style={styles.navLink}>Gallery</a>
+          <Link to="/download" style={styles.navLink}>Download</a>
         </div>
       </nav>
       
@@ -24,13 +24,13 @@ function App() {
         <hr style={styles.hr} />
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/components" element={<ComponentsPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/download" element={<DownloadPage />} />
         </Routes>
       </main>
       
-      {/* Footer - fixed at bottom */
+      {/* Footer */}
       <footer style={styles.footer}>
         <div style={styles.footerTop}>
           <div style={styles.footerLogo}>ifc2postgis</div>
@@ -46,7 +46,7 @@ function App() {
           <span style={styles.postgresBadge}>PostGIS</span>
           <span style={styles.ifcBadge}>IFC</span>
           <span style={styles.pythonBadge}>Python</span>
-          <span style={styles.postgresBadge2}>Postgres</span>
+          <span style={styles.postgresBadge2}>PostgreSQL</span>
           <span style={styles.neonBadge}>Neon</span>
           <span style={styles.pyqtBadge}>PyQT</span>
         </div>
@@ -61,7 +61,7 @@ function App() {
 const styles = {
   navbar: {
     background: '#2c3e50',
-    padding: '1rem 2rem',
+    padding: '0.75rem 1rem',
     position: 'fixed',
     width: '100%',
     top: 0,
@@ -69,23 +69,34 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '0.75rem',
   },
   navbarLogo: {
-    fontSize: '1.5rem',
+    fontSize: '1.3rem',
     fontWeight: 'bold',
     color: 'white',
   },
   navbarLinks: {
     display: 'flex',
-    gap: '1.5rem',
+    gap: '0.5rem',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
   },
   navLink: {
     color: 'white',
     textDecoration: 'none',
-    fontSize: '0.9rem',
+    fontSize: '0.8rem',
+    padding: '0.5rem 0.8rem',
+    borderRadius: '4px',
+    transition: 'all 0.3s',
+  },
+  navLinkActive: {
+    background: '#3498db',
+    color: '#2c3e50',
   },
   main: {
-    padding: '8rem 2rem 4rem',
+    padding: '8rem 1rem 4rem',
     maxWidth: '1200px',
     margin: '0 auto',
     position: 'relative',
@@ -100,7 +111,7 @@ const styles = {
     width: '100%',
     background: '#2c3e50',
     color: '#e0e0e0',
-    padding: '2rem 1rem',
+    padding: '3rem 1rem 1rem',
   },
   footerTop: {
     maxWidth: '1200px',
@@ -108,18 +119,18 @@ const styles = {
     textAlign: 'center',
   },
   footerLogo: {
-    fontSize: '1.5rem',
+    fontSize: '1.3rem',
     fontWeight: 'bold',
     color: 'white',
     marginBottom: '1rem',
   },
   footerTagline: {
     fontSize: '0.9rem',
-    color: '#7f8c8d',
+    color: '#889896',
     marginBottom: '2rem',
   },
   footerSocial: {
-    marginBottom: '2rem',
+    marginBottom: '1rem',
     justifyContent: 'center',
   },
   socialLink: {
@@ -140,7 +151,7 @@ const styles = {
   techText: {
     color: '#7f8c8d',
     fontSize: '0.8rem',
-    marginRight: '0.5rem',
+    marginRight: '0.3rem',
   },
   qpipBadge: {
     background: '#3498db',
@@ -148,7 +159,7 @@ const styles = {
     padding: '0.2rem 0.5rem',
     borderRadius: '3px',
     fontSize: '0.7rem',
-    marginRight: '0.3rem',
+    marginRight: '0.2rem',
   },
   postgresBadge: {
     background: '#2c3e50',
@@ -156,7 +167,7 @@ const styles = {
     padding: '0.2rem 0.5rem',
     borderRadius: '3px',
     fontSize: '0.7rem',
-    marginRight: '0.3rem',
+    marginRight: '0.2rem',
   },
   ifcBadge: {
     background: '#6A5ACD',
@@ -164,7 +175,7 @@ const styles = {
     padding: '0.2rem 0.5rem',
     borderRadius: '3px',
     fontSize: '0.7rem',
-    marginRight: '0.3rem',
+    marginRight: '0.2rem',
   },
   pythonBadge: {
     background: '#3776AB',
@@ -172,7 +183,7 @@ const styles = {
     padding: '0.2rem 0.5rem',
     borderRadius: '3px',
     fontSize: '0.7rem',
-    marginRight: '0.3rem',
+    marginRight: '0.2rem',
   },
   postgresBadge2: {
     background: '#1C255E',
@@ -180,7 +191,7 @@ const styles = {
     padding: '0.2rem 0.5rem',
     borderRadius: '3px',
     fontSize: '0.7rem',
-    marginRight: '0.3rem',
+    marginRight: '0.2rem',
   },
   neonBadge: {
     background: '#0E1F3F',
@@ -188,7 +199,7 @@ const styles = {
     padding: '0.2rem 0.5rem',
     borderRadius: '3px',
     fontSize: '0.7rem',
-    marginRight: '0.3rem',
+    marginRight: '0.2rem',
   },
   pyqtBadge: {
     background: '#62CDCD',
@@ -196,7 +207,7 @@ const styles = {
     padding: '0.2rem 0.5rem',
     borderRadius: '3px',
     fontSize: '0.7rem',
-    marginRight: '0.3rem',
+    marginRight: '0.2rem',
   },
   footerBottom: {
     marginTop: '1rem',
