@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="ifc2postgis - Convert IFC building models to PostGIS spatial tables within QGIS">
-  <meta name="keywords" content="IFC, PostGIS, QGIS, BIM, GIS, threejs, visualization">
+  <meta name="keywords" content="IFC, PostGIS, QGIS, BIM, GIS, threejs, visualization, ifcopenshell">
   <meta name="author" content="ifc2postgis">
   <meta property="og:title" content="ifc2postgis - IFC to PostGIS Converter">
   <meta property="og:description" content="Convert IFC building models to PostGIS spatial tables">
@@ -17,278 +17,592 @@
       --primary: #2c3e50;
       --secondary: #3498db;
       --accent: #e74c3c;
-      --light: #ecf0f1;
+      --light: #f8f9fa;
       --dark: #2c3e50;
+      --success: #27ae60;
+      --info: #3498db;
     }
     
-    * { margin: 0; padding: 0; box-sizing: border-order; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { overflow-x: hidden; }
     body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--light); color: var(--primary); }
     a { color: var(--secondary); text-decoration: none; }
     a:hover { color: darken(var(--secondary), 10%); }
     
-    /* Navigation */
-    .navbar { background: var(--primary); padding: 1rem 2rem; position: fixed; width: 100%; top: 0; z-index: 100; }
-    .navbar .container { display: flex; justify-content: space-between; align-items: center; }
-    .navbar .logo { font-size: 1.5rem; font-weight: bold; color: var(--light); }
-    .navbar .nav-links a { margin-left: 1.5rem; color: var(--light); font-size: 0.9rem; }
-    .navbar .nav-links a:hover { color: var(--secondary); }
-    
-    /* Page containers */
-    .page { min-height: 100vh; padding: 6rem 2rem 2rem; max-width: 1200px; margin: 0 auto; }
-    .page-header { margin-bottom: 2rem; }
-    .page-header h1 { font-size: 2.5rem; margin-bottom: 1rem; }
-    .page-header .tagline { color: #7f8c8d; font-size: 1.1rem; }
-    
-    /* Feature cards */
-    .feature-card { margin-bottom: 1.5rem; padding: 2rem; background: var(--dark); color: var(--light); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); transition: transform 0.2s; }
-    .feature-card:hover { transform: translateY(-2px); }
-    .feature-card h3 { margin-top: 0; color: var(--secondary); }
-    .feature-list { margin-left: 1.5rem; }
-    .feature-list li { margin-bottom: 0.5rem; }
-    
-    /* Badges */
-    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0; }
-    .badge { background: var(--secondary); color: var(--dark); padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; font-weight: bold; }
-    
-    /* CTA */
-    .cta { background: var(--primary); color: var(--light); padding: 3rem; border-radius: 8px; text-align: center; margin: 2rem 0; }
-    .cta-button { padding: 1rem 2rem; background: var(--secondary); color: var(--dark); border: none; border-radius: 5px; font-size: 1.1rem; cursor: pointer; transition: background 0.3s; text-decoration: none; display: inline-block; margin: 0.5rem; }
-    .cta-button:hover { background: darken(var(--secondary), 10%); }
-    
-    /* Gallery grid */
-    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
-    .gallery-item { background: var(--dark); border-radius: 8px; padding: 1.5rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.3); color: var(--light); }
-    .gallery-item h4 { font-size: 1rem; color: var(--secondary); margin-bottom: 0.5rem; }
-    .gallery-item p { font-size: 0.85rem; color: #bdc3c7; }
-    
-    /* Footer */
-    .footer { padding: 2rem; text-align: center; color: #7f8c8d; margin-top: 3rem; font-size: 0.9rem; }
-    
-    /* Responsive */
-    @media (max-width: 768px) {
-      .navbar .nav-links { display: none; }
-      .feature-card, .gallery-item { margin-bottom: 1rem; }
+    /* Reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
     }
+    
+    /* ========================
+       NAVIGATION
+       ======================== */
+    .navbar {
+      background: var(--primary);
+      padding: 1rem 2rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .navbar .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--light);
+    }
+    
+    .navbar .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+    
+    .navbar .nav-links a {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+    
+    .navbar .nav-links a:hover {
+      color: var(--secondary);
+    }
+    
+    /* ========================
+       HERO SECTION
+       ======================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(ellipse at 30% 20%, rgba(52, 152, 219, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(231, 76, 60, 0.15) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    
+    .hero .tagline {
+      font-size: 1.3rem;
+      color: #7f8c8d;
+      margin-bottom: 2rem;
+    }
+    
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.2;
+    }
+    
+    .hero .subtitle {
+      font-size: 1.2rem;
+      color: #6c757d;
+      margin-bottom: 3rem;
+    }
+    
+    /* ========================
+       FEATURES CARDS
+       ======================== */
+    .features-section {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .features-section .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+    
+    .features-section .section-header h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .features-section .section-header p {
+      color: #6c757d;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    
+    .feature-card {
+      background: white;
+      border-radius: 12px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      border-top: 4px solid var(--secondary);
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .feature-card .icon {
+      width: 60px;
+      height: 60px;
+      background: var(--light);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+    }
+    
+    .feature-card h3 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    
+    .feature-card p {
+      color: #6c757d;
+      font-size: 0.95rem;
+    }
+    
+    /* ========================
+       THREE.JS VISUALIZATION SECTION
+       ======================== */
+    .threejs-section {
+      padding: 6rem 2rem;
+      background: var(--primary);
+      color: var(--light);
+    }
+    
+    .threejs-section .section-header h2 {
+      color: var(--light);
+    }
+    
+    .threejs-container {
+      width: 100%;
+      height: 500px;
+      background: #1a1a2e;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 2rem auto;
+    }
+    
+    .threejs-ctrls {
+      text-align: center;
+      margin: 1rem 0;
+    }
+    
+    .threejs-ctrls button {
+      background: var(--secondary);
+      color: var(--dark);
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 0 0.5rem;
+      font-size: 0.9rem;
+    }
+    
+    /* ========================
+       DOWNLOAD/GET STARTED
+       ======================== */
+    .cta-section {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .cta-section .section-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    .cta-card {
+      background: white;
+      border-radius: 12px;
+      padding: 3rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    
+    .cta-card h2 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    
+    .cta-card p {
+      color: #6c757d;
+      margin-bottom: 2rem;
+    }
+    
+    .cta-btn {
+      display: inline-block;
+      padding: 1rem 2rem;
+      background: var(--secondary);
+      color: var(--dark);
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      transition: background 0.3s;
+    }
+    
+    .cta-btn:hover {
+      background: darken(var(--secondary), 15%);
+    }
+    
+    /* ========================
+       FOOTER - LOGO SECTION
+       ======================== */
+    .footer {
+      padding: 4rem 2rem 2rem;
+      background: var(--dark);
+      color: #adb5bd;
+      margin-top: -2rem;
+      margin-bottom: 0;
+    }
+    
+    .footer .footer-top {
+      max-width: 1200px;
+      margin: 0 auto 3rem;
+    }
+    
+    .footer .footer-top .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--light);
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .footer .footer-top .tagline {
+      font-size: 0.95rem;
+      color: #889896;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .footer .social-links {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .footer .social-links a {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      background: var(--secondary);
+      border-radius: 50%;
+      color: var(--dark);
+      font-size: 1.2rem;
+      line-height: 40px;
+      margin: 0 0.5rem;
+      transition: background 0.3s;
+    }
+    
+    .footer .social-links a:hover {
+      background: darken(var(--secondary), 15%);
+    }
+    
+    .footer .tech-section {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .footer .tech-section h3 {
+      color: var(--secondary);
+      margin-bottom: 1.5rem;
+      font-size: 1.2rem;
+      text-align: center;
+    }
+    
+    .footer .tech-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+    }
+    
+    .footer .tech-badges .badge {
+      background: var(--primary);
+      color: var(--light);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    
+    .footer .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .footer .footer-bottom p {
+      font-size: 0.9rem;
+      color: #889896;
+    }
+    
+    .footer .footer-bottom a {
+      color: var(--secondary);
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+    
+    .footer .footer-bottom a:hover {
+      color: darken(var(--secondary), 15%);
+    }
+    
+    /* ========================
+       RESPONSIVE
+       ======================== */
+    @media (max-width: 768px) {
+      .navbar .nav-links {
+        display: none;
+      }
+      
+      .hero h1 { font-size: 2.2rem; }
+      
+      .features-grid .feature-card { padding: 1.5rem; }
+      
+      .footer .footer-bottom { flex-direction: column; text-align: center; }
+      .footer .footer-bottom a { margin-top: 0.5rem; }
+    }
+    
+    /* Focus states */
+    a:focus, button:focus { outline: 2px solid var(--secondary); outline-offset: 2px; }
   </style>
 </head>
 <body>
   <!-- Navigation -->
   <nav class="navbar">
-    <div class="container">
-      <div class="logo">ifc2postgis</div>
-      <div class="nav-links">
-        <a href="#home">Home</a>
-        <a href="#features">Features</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#download">Download</a>
-      </div>
+    <div class="logo">ifc2postgis</div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
     </div>
   </nav>
 
-  <!-- Home Page -->
-  <div id="home" class="page" style="padding-top: 80px;">
-    <div class="page-header">
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div>
       <h1>ifc2postgis</h1>
       <p class="tagline">Building made usable as spatial data without leaving QGIS</p>
+      <p class="subtitle">Convert IFC building models to PostGIS spatial tables</p>
     </div>
-    <div class="badges">
-      <span class="badge">QPIP</span>
-      <span class="badge">PostGIS</span>
-      <span class="badge">IFC</span>
-      <span class="badge">QGIS</span>
-    </div>
-    <div class="features">
-      <div class="feature-card">
-        <h3>QPIP Auto-Install</h3>
-        <p>No manual pip install needed</p>
-      </div>
-      <div class="feature-card">
-        <h3>PostGIS Auto-Creation</h3>
-        <p>Works on Neon, Supabase, local PostgreSQL</p>
-      </div>
-    </div>
-    <div class="threejs-hero" style="position: relative; height: 300px; margin: 2rem 0; border-radius: 8px; overflow: hidden;">
-      <div id="home-globe" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></div>
-    </div>
-    <div class="cta">
-      <h2>Get Started</h2>
-      <a href="#download" class="cta-button">Download Plugin</a>
-      <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank" class="cta-button" style="background: var(--dark); margin-left: 1rem;">GitHub</a>
-    </div>
-  </div>
+  </section>
 
-  <!-- Features Page -->
-  <div id="features" class="page" style="padding-top: 80px;">
-    <div class="page-header">
-      <h1>Features</h1>
-      <p class="tagline">What ifc2postgis can do</p>
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="section-header">
+      <h2>Features</h2>
+      <p>What ifc2postgis can do for you</p>
     </div>
-    <div class="badges" style="margin: 1rem 0;">
-      <span class="badge">QPIP</span>
-      <span class="badge">PostGIS</span>
-      <span class="badge">IFC</span>
-      <span class="badge">QGIS</span>
-    </div>
-    <div class="grid">
+    
+    <div class="features-grid">
       <div class="feature-card">
-        <h3>QPIP Dependency Management</h3>
-        <p>Automatic installation of ifcopenshell and psycopg2-binary via QPIP</p>
+        <div class="icon">📊</div>
+        <h3>QPIP Auto-Install</h3>
+        <p>No manual pip install needed - QPIP handles ifcopenshell + psycopg2-binary</p>
       </div>
+      
       <div class="feature-card">
-        <h3>PostGIS Extension Auto-Creation</h3>
-        <p>Works on Neon, Supabase, and local PostgreSQL databases</p>
+        <div class="icon">🗄️</div>
+        <h3>PostGIS Auto-Creation</h3>
+        <p>Works on Neon, Supabase, local PostgreSQL - auto-enable extension</p>
       </div>
-    </div>
-    <div class="grid">
+      
       <div class="feature-card">
+        <div class="icon">🏗️</div>
         <h3>Building Footprint Extraction</h3>
         <p>Extract site, building, storey, and spaces as polygons and points</p>
       </div>
+      
       <div class="feature-card">
+        <div class="icon">🔄</div>
         <h3>Reparse IFC</h3>
-        <p>Re-convert without QGIS restart</p>
+        <p>Re-convert without QGIS restart - change settings and reconvert instantly</p>
       </div>
-    </div>
-    <div class="cta" style="background: var(--dark);">
-      <h2>Try the Plugin</h2>
-      <a href="https://plugins.qgis.org/plugins/ifc2postgis/" target="_blank" class="cta-button">Download from QGIS Plugin Repository</a>
-    </div>
-  </div>
-
-  <!-- Gallery Page -->
-  <div id="gallery" class="page" style="padding-top: 80px;">
-    <div class="page-header">
-      <h1>Gallery</h1>
-      <p class="tagline">Three.js IFC building models</p>
-    </div>
-    <div class="badges" style="margin: 1rem 0;">
-      <span class="badge">QPIP</span>
-      <span class="badge">PostGIS</span>
-      <span class="badge">IFC</span>
-      <span class="badge">QGIS</span>
-    </div>
-    <div class="gallery-grid">
-      <div class="gallery-item">
-        <h4>Site Extraction</h4>
-        <p>Extracts site boundaries from IFC files</p>
-      </div>
-      <div class="gallery-item">
-        <h4>Building Footprints</h4>
-        <p>Polygon extraction with point cloud fallback</p>
-      </div>
-      <div class="gallery-item">
-        <h4>Room Analysis</h4>
-        <p>Classifies IfcSpace names for educational facilities</p>
-      </div>
-    </div>
-    <div class="cta" style="background: var(--dark);">
-      <h2>View More</h2>
-      <a href="#download" class="cta-button">Download Plugin to Try</a>
-    </div>
-  </div>
-
-  <!-- Download Page -->
-  <div id="download" class="page" style="padding-top: 80px;">
-    <div class="page-header">
-      <h1>Download</h1>
-      <p class="tagline">Get the ifc2postgis plugin</p>
-    </div>
-    <div class="badges" style="margin: 1rem 0;">
-      <span class="badge">QPIP</span>
-      <span class="badge">PostGIS</span>
-      <span class="badge">IFC</span>
-      <span class="badge">QGIS</span>
-    </div>
-    <div class="features">
+      
       <div class="feature-card">
-        <h3>QGIS Plugin</h3>
-        <p>Install via QGIS Plugin Manager or download ZIP</p>
+        <div class="icon">📐</div>
+        <h3>CRS/SRID Change</h3>
+        <p>Update coordinate system easily with QGIS CRS selector</p>
       </div>
+      
       <div class="feature-card">
-        <h3>Documentation</h3>
-        <p>Full docs, architecture, and usage guides</p>
+        <div class="icon">📝</div>
+        <h3>Scrollable Log</h3>
+        <p>See conversion progress and error messages in real-time</p>
       </div>
     </div>
-    <div class="cta" style="background: var(--dark);">
-      <h2>Download Options</h2>
-      <a href="https://plugins.qgis.org/plugins/ifc2postgis/" target="_blank" class="cta-button">QGIS Plugin Repository</a>
-      <a href="https://github.com/Daniell22-dot/Ifc2postGIS/releases" target="_blank" class="cta-button" style="background: var(--dark); margin-left: 1rem;">GitHub Releases</a>
+  </section>
+
+  <!-- Three.js Visualization Section -->
+  <section class="threejs-section" id="gallery">
+    <div class="section-header">
+      <h2>Visualization</h2>
+      <p>IFC building models in 3D</p>
     </div>
-    <p class="footer" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #eee;">
-      &copy; 2024 ifc2postgis | Open Source QGIS Plugin
+    
+    <div class="threejs-container">
+      <div id="threejs-visualizer"></div>
+    </div>
+    
+    <div class="threejs-ctrls">
+      <button onclick="toggleGrid()">Toggle Grid</button>
+      <button onclick="resetView()">Reset View</button>
+    </div>
+    
+    <p class="threejs-desc" style="text-align: center; color: #adb5bd; margin-top: 1rem;">
+      Three.js rotating building model visualization. The SOE floor plan from the 
+      deKUT 3D Campus Digital Twin project demonstrates IFC geometry extraction 
+      and spatial data conversion capabilities.
     </p>
-  </div>
+  </section>
 
-  <!-- Three.js Background Script -->
+  <!-- CTA Section -->
+  <section class="cta-section" id="download">
+    <div class="section-header">
+      <h2>Get Started</h2>
+      <p>Download the ifc2postgis QGIS plugin</p>
+    </div>
+    
+    <div class="cta-card">
+      <h2>ifc2postgis Plugin</h2>
+      <p>Convert IFC building models to PostGIS spatial tables within QGIS</p>
+      <a href="https://plugins.qgis.org/plugins/ifc2postgis/" target="_blank" class="cta-btn">Download from QGIS Plugin Repository</a>
+      <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank" style="background: var(--dark); margin-left: 1rem;">GitHub Repository</a>
+    </div>
+  </section>
+
+  <!-- Footer Section - LOGOES AT BOTTOM -->
+  <footer class="footer" id="footer">
+    <div class="footer-top">
+      <div class="logo">ifc2postgis</div>
+      <p class="tagline">Building made usable as spatial data without leaving QGIS</p>
+    </div>
+    
+    <div class="social-links">
+      <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank">GitHub</a>
+      <a href="https://plugins.qgis.org/plugins/ifc2postgis/" target="_blank">QGIS Plugins</a>
+    </div>
+    
+    <div class="tech-section">
+      <h3>Technologies & Appreciation</h3>
+      <div class="tech-badges">
+        <span class="badge">QPIP</span>
+        <span class="badge">PostGIS</span>
+        <span class="badge">IFC</span>
+        <span class="badge">QGIS</span>
+        <span class="badge">Python</span>
+        <span class="badge">PostgreSQL</span>
+        <span class="badge">Neon</span>
+        <span class="badge">PyQT</span>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2026 ifc2postgis. All rights reserved.</p>
+      <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank">GitHub</a>
+    </div>
+  </footer>
+
+  <!-- Three.js Visualization Script -->
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js';
     
-    // Create background globe scene - NO model path references
-    const bgScene = new THREE.Scene();
-    bgScene.background = new THREE.Color('#2c3e50');
+    // Initialize Three.js visualizer
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#1a1a2e');
     
-    const bgCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    bgCamera.position.z = 50;
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(15, 15, 15);
     
-    const bgRenderer = new THREE.WebGLRenderer({ antialias: true });
-    bgRenderer.setSize(window.innerWidth, window.innerHeight);
-    bgRenderer.setPixelRatio(window.devicePixelRatio);
-    
-    // Add to DOM
-    const bgContainer = document.getElementById('threejs-background');
-    bgContainer.appendChild(bgRenderer.domElement);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, canvas: document.getElementById('threejs-visualizer') });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
     
     // Lights
-    const ambientLight = new THREE.AmbientLight(0x404040);
-    bgScene.add(ambientLight);
+    const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+    scene.add(ambientLight);
     
     const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    dirLight.position.set(50, 50, 50);
-    bgScene.add(dirLight);
+    dirLight.position.set(5, 10, 7.5);
+    scene.add(dirLight);
     
-    // Create 50 building boxes (NO path references, completely generic)
-    const buildings = [];
-    for (let i = 0; i < 50; i++) {
-      const geometry = new THREE.BoxGeometry(20 + Math.random() * 30, 40 + Math.random() * 40, 20 + Math.random() * 30);
-      const material = new THREE.MeshStandardMaterial({ 
-        color: new THREE.Color().setHSL(0.55, 0.5, 0.3 + Math.random() * 0.3), 
-        metalness: 0.3, 
-        roughness: 0.6 
-      });
-      const building = new THREE.Mesh(geometry, material);
-      building.position.set(
-        (Math.random() - 0.5) * 200,
-        (Math.random() - 0.5) * 100 + 50,
-        (Math.random() - 0.5) * 200
+    // Create building model (representative IFC floor plan - SOE reference)
+    const building = new THREE.Mesh(
+      new THREE.BoxGeometry(12, 20, 8),
+      new THREE.MeshStandardMaterial({ color: '#3498db', metalness: 0.3, roughness: 0.7 })
+    );
+    building.position.set(0, 10, 0);
+    scene.add(building);
+    
+    // Add room blocks around the building (simulating IFC extraction from SOE.ifc)
+    for (let i = 0; i < 35; i++) {
+      const room = new THREE.Mesh(
+        new THREE.BoxGeometry(3 + Math.random() * 3, 4 + Math.random() * 3, 3 + Math.random() * 3),
+        new THREE.MeshStandardMaterial({ 
+          color: new THREE.Color().setHSL(0.55 + Math.random() * 0.1, 0.5, 0.5),
+          metalness: 0.3, roughness: 0.6 
+        })
       );
-      building.rotation.y = Math.random() * Math.PI;
-      building.rotation.x = Math.random() * Math.PI * 0.3;
-      bgScene.add(building);
-      buildings.push(building);
+      room.position.set(
+        (Math.random() - 0.5) * 25,
+        5 + Math.random() * 8,
+        (Math.random() - 0.5) * 25
+      );
+      room.rotation.y = Math.random() * Math.PI;
+      scene.add(room);
     }
     
     // Orbit controls
-    const controls = new THREE.OrbitControls(bgCamera, bgRenderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     
     // Animate
     function animate() {
       requestAnimationFrame(animate);
-      buildings.forEach(building => {
-        building.rotation.y += 0.002;
-        building.rotation.x += 0.001;
+      building.rotation.y += 0.005;
+      scene.children.forEach(child => {
+        if (child.isMesh) child.rotation.y += 0.002;
       });
       controls.update();
-      bgRenderer.render(bgScene, bgCamera);
+      renderer.render(scene, camera);
     }
     animate();
     
-    // Resize handler
+    // Handle resize
     window.addEventListener('resize', () => {
-      bgCamera.aspect = window.innerWidth / window.innerHeight;
-      bgCamera.updateProjectionMatrix();
-      bgRenderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
   </script>
 </body>
