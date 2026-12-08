@@ -1,41 +1,645 @@
-/* Global styles for ifc2postgis website */
+/* ========================
+   OPTIMIZED RESPONSIVE CSS
+   for ifc2postgis Website
+   ======================== */
 
-/* Navigation */
-.navbar { background: #2c3e50; padding: 1rem 2rem; position: fixed; width: 100%; top: 0; z-index: 1000; }
-.navbar .container { display: flex; justify-content: space-between; align-items: center; }
-.navbar .logo { font-size: 1.5rem; font-weight: bold; color: white; }
-.navbar a { color: white; text-decoration: none; margin-left: 1.5rem; font-size: 0.9rem; }
-.navbar a:hover { color: #3498db; }
+/* --- ROOT VARIABLES --- */
+:root {
+  --primary: #2c3e50;
+  --secondary: #3498db;
+  --accent: #e74c3c;
+  --light: #f8f9fa;
+  --dark: #2c3e50;
+  --success: #27ae60;
+  --info: #3498db;
+  --warning: #f39c12;
+  --danger: #e74c3c;
+}
 
-/* Page layout */
-.page { min-height: 100vh; padding: 6rem 2rem 2rem; max-width: 1200px; margin: 0 auto; }
-.page-header { margin-bottom: 2rem; }
-.page-header h1 { font-size: 2.5rem; margin-bottom: 1rem; }
-.page-header .tagline { color: #7f8c8d; font-size: 1.1rem; }
+/* --- BASE STYLES --- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-/* Feature cards */
-.feature-card { margin-bottom: 1.5rem; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
-.feature-card:hover { transform: translateY(-2px); }
-.feature-card h3 { margin-top: 0; color: #2c3e50; }
+html {
+  scroll-behavior: smooth;
+}
 
-/* CTA */
-.cta { background: #3498db; color: white; padding: 3rem; border-radius: 8px; text-align: center; margin: 2rem 0; }
-.cta-button { padding: 1rem 2rem; background: white; color: #2c3e50; border: none; border-radius: 5px; font-size: 1.1rem; cursor: pointer; transition: background 0.3s; text-decoration: none; display: inline-block; margin: 0.5rem; }
-.cta-button:hover { background: #e8f4fd; }
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: var(--light);
+  color: var(--primary);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
 
-/* Gallery grid */
-.gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
-.gallery-item { background: white; border-radius: 8px; padding: 1.5rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-.gallery-item img { width: 100%; height: 200px; object-fit: cover; border-radius: 6px; margin-bottom: 1rem; }
-.gallery-item h4 { font-size: 1rem; color: #2c3e50; margin-bottom: 0.5rem; }
-.gallery-item p { font-size: 0.85rem; color: #7f8c8d; }
+/* Reduced motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 
-/* Download page specific */
-.download-link { display: inline-block; padding: 0.8rem 1.5rem; background: #3498db; color: white; border: none; border-radius: 4px; font-size: 1rem; text-decoration: none; margin: 0.5rem; }
-.download-link:hover { background: #2980b9; }
+/* ========================
+   NAVIGATION - RESPONSIVE
+   ======================== */
+.navbar {
+  background: var(--primary);
+  padding: 0.75rem 1rem;
+  position: fixed;
+  width: 100%;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
 
-/* Responsive */
+.navbar .logo {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--light);
+  margin-right: 1rem;
+}
+
+.navbar .nav-links {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.navbar .nav-links a {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.8rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+
+.navbar .nav-links a:hover {
+  color: var(--secondary);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Hamburger menu for mobile */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  gap: 5px;
+}
+
+.hamburger span {
+  width: 25px;
+  height: 3px;
+  background: var(--light);
+  transition: all 0.3s;
+}
+
 @media (max-width: 768px) {
-  .navbar .nav-links { display: none; }
-  .feature-card, .gallery-item { margin-bottom: 1rem; }
+  .hamburger {
+    display: flex;
+  }
+  
+  .navbar .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: var(--primary);
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 0;
+    display: none;
+  }
+  
+  .navbar .nav-links.active {
+    display: flex;
+  }
+  
+  .navbar .nav-links a {
+    width: 100%;
+    text-align: center;
+    margin: 0.5rem 0;
+  }
+}
+
+/* ========================
+   HERO SECTION - RESPONSIVE
+   ======================== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 6rem 1rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(ellipse at 30% 20%, rgba(52, 152, 219, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(231, 76, 60, 0.15) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.hero .tagline {
+  font-size: 1.1rem;
+  color: #7f8c8d;
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin: 1rem 0 1.5rem;
+  line-height: 1.2;
+  color: var(--primary);
+}
+
+.hero .subtitle {
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  color: #6c757d;
+  margin-bottom: 2rem;
+}
+
+/* ========================
+   FEATURES CARDS - RESPONSIVE
+   ======================== */
+.features-section {
+  padding: 4rem 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.features-section .section-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.features-section .section-header h2 {
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  margin-bottom: 0.5rem;
+}
+
+.features-section .section-header p {
+  color: #6c757d;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.feature-card {
+  background: white;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  transition: transform 0.25s, box-shadow 0.25s;
+  border-top: 3px solid var(--secondary);
+}
+
+.feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+}
+
+.feature-card .icon {
+  width: 48px;
+  height: 48px;
+  background: var(--light);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.feature-card h3 {
+  margin-bottom: 0.5rem;
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.feature-card p {
+  color: #6c757d;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* ========================
+   THREE.JS SECTION - RESPONSIVE
+   ======================== */
+.threejs-section {
+  padding: 4rem 1rem;
+  background: var(--primary);
+  color: var(--light);
+}
+
+.threejs-section .section-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.threejs-section .section-header h2 {
+  color: var(--light);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.threejs-container {
+  width: 100%;
+  height: clamp(300px, 40vw, 450px);
+  background: #1a1a2e;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 1rem auto;
+}
+
+.threejs-ctrls {
+  text-align: center;
+  margin: 0.5rem 0;
+}
+
+.threejs-ctrls button {
+  background: var(--secondary);
+  color: var(--dark);
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  margin: 0 0.3rem;
+}
+
+/* ========================
+   DOWNLOAD/CTA SECTION - RESPONSIVE
+   ======================== */
+.cta-section {
+  padding: 4rem 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.cta-section .section-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.cta-section .section-header h2 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  margin-bottom: 0.5rem;
+}
+
+.cta-section .section-header p {
+  color: #6c757d;
+  margin-bottom: 1.5rem;
+}
+
+.cta-card {
+  background: white;
+  border-radius: 10px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.cta-card h2 {
+  margin-bottom: 0.5rem;
+  color: var(--primary);
+  font-size: 1.2rem;
+}
+
+.cta-card p {
+  color: #6c757d;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.cta-btn {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  background: var(--secondary);
+  color: var(--dark);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.cta-btn:hover {
+  background: darken(var(--secondary), 15%);
+}
+
+/* ========================
+   FOOTER - RESPONSIVE
+   ======================== */
+.footer {
+  padding: 3rem 1rem 1rem;
+  background: var(--dark);
+  color: #adb5bd;
+  margin-top: -4rem;
+  margin-bottom: 0;
+}
+
+.footer .footer-top {
+  max-width: 1200px;
+  margin: 0 auto 2rem;
+}
+
+.footer .footer-top .logo {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--light);
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.footer .footer-top .tagline {
+  font-size: 0.85rem;
+  color: #889896;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.footer .social-links {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.footer .social-links a {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  background: var(--secondary);
+  border-radius: 50%;
+  color: var(--dark);
+  font-size: 1rem;
+  line-height: 36px;
+  margin: 0 0.3rem;
+  transition: background 0.2s;
+}
+
+.footer .social-links a:hover {
+  background: darken(var(--secondary), 15%);
+}
+
+.footer .tech-section {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer .tech-section h3 {
+  color: var(--secondary);
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.footer .tech-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.footer .tech-badges .badge {
+  background: var(--primary);
+  color: var(--light);
+  padding: 0.3rem 0.6rem;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.footer .footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.footer .footer-bottom p {
+  font-size: 0.75rem;
+  color: #889896;
+}
+
+.footer .footer-bottom a {
+  color: var(--secondary);
+  font-size: 0.75rem;
+  transition: color 0.2s;
+}
+
+.footer .footer-bottom a:hover {
+  color: darken(var(--secondary), 15%);
+}
+
+/* ========================
+   RESPONSIVE BREAKPOINTS
+   ======================== */
+
+@media (max-width: 768px) {
+  /* Navigation */
+  .hamburger {
+    display: flex;
+  }
+  
+  .navbar .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: var(--primary);
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 0;
+    display: none;
+  }
+  
+  .navbar .nav-links.active {
+    display: flex;
+  }
+  
+  .navbar .nav-links a {
+    width: 100%;
+    text-align: center;
+    margin: 0.3rem 0;
+    padding: 0.5rem;
+  }
+  
+  /* Hero */
+  .hero {
+    padding: 4rem 1rem 2rem;
+  }
+  
+  .hero h1 {
+    font-size: clamp(1.8rem, 6vw, 2.5rem);
+  }
+  
+  /* Features */
+  .features-section {
+    padding: 3rem 1rem;
+  }
+  
+  .feature-card {
+    padding: 1rem;
+  }
+  
+  .feature-card .icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+  
+  /* Three.js */
+  .threejs-section {
+    padding: 3rem 1rem;
+  }
+  
+  .threejs-container {
+    height: clamp(200px, 50vw, 300px);
+  }
+  
+  /* CTA */
+  .cta-section {
+    padding: 3rem 1rem;
+  }
+  
+  .cta-card {
+    padding: 1.5rem;
+  }
+  
+  /* Footer */
+  .footer .footer-top .logo {
+    margin-bottom: 0.5rem;
+  }
+  
+  .footer .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .footer .footer-bottom a {
+    margin-top: 0.3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Navigation */
+  .navbar .nav-links a {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.7rem;
+  }
+  
+  /* Hero */
+  .hero {
+    padding: 3rem 0.5rem 1rem;
+  }
+  
+  .hero h1 {
+    font-size: clamp(1.5rem, 8vw, 2rem);
+  }
+  
+  /* Features */
+  .features-grid .feature-card {
+    margin-bottom: 0.5rem;
+  }
+  
+  /* Three.js */
+  .threejs-container {
+    height: clamp(150px, 60vw, 250px);
+  }
+  
+  /* CTA */
+  .cta-card {
+    padding: 1rem;
+  }
+  
+  .cta-btn {
+    width: 100%;
+    padding: 0.6rem;
+  }
+  
+  /* Footer */
+  .footer .footer-bottom p {
+    margin-bottom: 0.5rem;
+  }
+  .footer .footer-bottom a {
+    width: 100%;
+    margin: 0.2rem 0;
+  }
+}
+
+/* ========================
+   TOUCH-FRIENDLY sizing
+   ======================== */
+@media (hover: none) and (pointer: coarse) {
+  .navbar .nav-links a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .feature-card .icon,
+  .threejs-ctrls button,
+  .cta-btn {
+    min-height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .feature-card h3 {
+    font-size: 1rem;
+  }
+}
+
+/* ========================
+   FOCUS STATES for accessibility
+   ======================== */
+a:focus, button:focus {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+/* ========================
+   REDUCE MOTION ANIMATIONS
+   ======================== */
+@media (prefers-reduced-motion: reduce) {
+  .feature-card,
+  .feature-card:hover {
+    transition: none;
+  }
+  
+  .threejs-container .building {
+    animation: none;
+  }
 }
