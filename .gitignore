@@ -1,0 +1,7 @@
+# Igonre all critical files
+*.docx
+*.env
+venv/
+env/
+package-lock.json
+node_modules/

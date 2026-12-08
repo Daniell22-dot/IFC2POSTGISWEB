@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ifc2postgis - Convert IFC building models to PostGIS spatial tables">
+  <title>ifc2postgis - IFC to PostGIS Converter</title>
+  <link rel="icon" href="/favicon.ico" />
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #3498db;
+      --accent: #e74c3c;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--light); color: var(--primary); }
+    a { color: var(--secondary); text-decoration: none; }
+    a:hover { color: darken(var(--secondary), 10%); }
+    
+    /* Navigation */
+    .navbar { background: var(--primary); padding: 1rem 2rem; position: fixed; width: 100%; top: 0; z-index: 100; }
+    .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+    .navbar .logo { font-size: 1.5rem; font-weight: bold; color: var(--light); }
+    .navbar .nav-links a { margin-left: 1.5rem; color: var(--light); font-size: 0.9rem; }
+    .navbar .nav-links a:hover { color: var(--secondary); }
+    
+    /* Page containers */
+    .page { min-height: 100vh; padding: 6rem 2rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+    .page-header .tagline { color: #7f8c8d; font-size: 1.1rem; }
+    
+    /* Feature cards */
+    .feature-card { margin-bottom: 1.5rem; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
+    .feature-card:hover { transform: translateY(-2px); }
+    .feature-card h3 { margin-top: 0; color: var(--primary); }
+    .feature-list { margin-left: 1.5rem; }
+    .feature-list li { margin-bottom: 0.5rem; }
+    
+    /* CTA */
+    .cta { background: var(--primary); color: var(--light); padding: 3rem; border-radius: 8px; text-align: center; margin: 2rem 0; }
+    .cta-button { padding: 1rem 2rem; background: var(--secondary); color: var(--light); border: none; border-radius: 5px; font-size: 1.1rem; cursor: pointer; transition: background 0.3s; text-decoration: none; display: inline-block; margin: 0.5rem; }
+    .cta-button:hover { background: darken(var(--secondary), 10%); }
+    
+    /* Three.js container */
+    .threejs-container { width: 100%; height: 400px; margin: 2rem 0; background: #1a1a2e; border-radius: 8px; overflow: hidden; }
+    
+    /* Gallery grid */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .gallery-item { background: white; border-radius: 8px; padding: 1.5rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .gallery-item img { width: 100%; height: 200px; object-fit: cover; border-radius: 6px; margin-bottom: 1rem; }
+    .gallery-item h4 { font-size: 1rem; color: var(--primary); margin-bottom: 0.5rem; }
+    .gallery-item p { font-size: 0.85rem; color: #7f8c8d; }
+    
+    /* Footer */
+    .footer { padding: 2rem; text-align: center; color: #7f8c8d; margin-top: 3rem; font-size: 0.9rem; }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar .nav-links { display: none; }
+      .feature-card, .gallery-item { margin-bottom: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo">ifc2postgis</div>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#download">Download</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Home Page -->
+  <div id="home" class="page">
+    <div class="page-header">
+      <h1>ifc2postgis</h1>
+      <p class="tagline">Building made usable as spatial data without leaving QGIS</p>
+    </div>
+    <div class="threejs-container">
+      <div id="home-globe"></div>
+    </div>
+    <div class="features">
+      <div class="feature-card">
+        <h3>QPIP Auto-Install</h3>
+        <p>No manual pip install needed - QPIP handles ifcopenshell + psycopg2-binary</p>
+      </div>
+      <div class="feature-card">
+        <h3>PostGIS Auto-Creation</h3>
+        <p>Works on Neon, Supabase, local PostgreSQL - auto-enable extension</p>
+      </div>
+    </div>
+    <div class="cta">
+      <h2>Get Started</h2>
+      <a href="#download" class="cta-button">Download Plugin</a>
+      <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank" class="cta-button" style="background: #2c3e50; margin-left: 1rem;">GitHub</a>
+    </div>
+  </div>
+
+  <!-- Features Page -->
+  <div id="features" class="page">
+    <div class="page-header">
+      <h1>Features</h1>
+      <p class="tagline">What ifc2postgis can do</p>
+    </div>
+    <div class="grid">
+      <div class="feature-card">
+        <h3>QPIP Dependency Management</h3>
+        <p>Automatic installation of ifcopenshell and psycopg2-binary via QPIP</p>
+      </div>
+      <div class="feature-card">
+        <h3>PostGIS Extension Auto-Creation</h3>
+        <p>Works on Neon, Supabase, and local PostgreSQL databases</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="feature-card">
+        <h3>Building Footprint Extraction</h3>
+        <p>Extract site, building, storey, and spaces as polygons and points</p>
+      </div>
+      <div class="feature-card">
+        <h3>Reparse IFC</h3>
+        <p>Re-convert without restarting QGIS - change settings and reconvert instantly</p>
+      </div>
+    </div>
+    <div class="cta" style="background: var(--dark);">
+      <h2>Try the Plugin</h2>
+      <a href="https://plugins.qgis.org/plugins/ifc2postgis/" target="_blank" class="cta-button">Download from QGIS Plugin Repository</a>
+    </div>
+  </div>
+
+  <!-- Gallery Page with Three.js -->
+  <div id="gallery" class="page">
+    <div class="page-header">
+      <h1>Visualization</h1>
+      <p class="tagline">Three.js IFC building models</p>
+    </div>
+    <div class="threejs-container">
+      <div id="gallery-globe"></div>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item">
+        <img src="https://via.placeholder.com/600x400/2c3e50/ecf0f1?text=IFC+Site+Model" alt="IFC Site Model">
+        <h4>Site Extraction</h4>
+        <p>Extracts site boundaries from IFC files</p>
+      </div>
+      <div class="gallery-item">
+        <img src="https://via.placeholder.com/600x400/3498db/ecf0f1?text=Building+Footprints" alt="Building Footprints">
+        <h4>Building Footprints</h4>
+        <p>Polygon extraction with point cloud fallback</p>
+      </div>
+      <div class="gallery-item">
+        <img src="https://via.placeholder.com/600x400/7f8c8d/ecf0f1?text=Room+Analysis" alt="Room Analysis">
+        <h4>Room Analysis</h4>
+        <p>Classifies IfcSpace names for educational facilities</p>
+      </div>
+    </div>
+    <div class="cta" style="background: var(--dark);">
+      <h2>View More</h2>
+      <a href="#download" class="cta-button">Download Plugin to Try</a>
+    </div>
+  </div>
+
+  <!-- Download Page -->
+  <div id="download" class="page">
+    <div class="page-header">
+      <h1>Download</h1>
+      <p class="tagline">Get the ifc2postgis plugin</p>
+    </div>
+    <div class="features">
+      <div class="feature-card">
+        <h3>QGIS Plugin</h3>
+        <p>Install via QGIS Plugin Manager or download ZIP</p>
+      </div>
+      <div class="feature-card">
+        <h3>Documentation</h3>
+        <p>Full docs, architecture, and usage guides</p>
+      </div>
+    </div>
+    <div class="cta" style="background: var(--dark);">
+      <h2>Download Options</h2>
+      <a href="https://plugins.qgis.org/plugins/ifc2postgis/" target="_blank" class="cta-button">QGIS Plugin Repository</a>
+      <a href="https://github.com/Daniell22-dot/Ifc2postGIS/releases" target="_blank" class="cta-button" style="background: #2c3e50; margin-left: 1rem;">GitHub Releases</a>
+    </div>
+    <p class="footer" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #ddd;">
+      &copy; 2024 ifc2postgis | Open Source QGIS Plugin
+    </p>
+  </div>
+
+  <!-- Three.js Script (shared across pages) -->
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js';
+    
+    // Initialize globes on pages that have them
+    const homeGlobe = document.getElementById('home-globe');
+    const galleryGlobe = document.getElementById('gallery-globe');
+    
+    function initThreeGlobe(containerId, color) {
+      const colorVal = color || '#3498db';
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(colorVal);
+      
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(8, 8, 8);
+      
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      const container = document.getElementById(containerId);
+      container.innerHTML = ''; // Clear first
+      container.appendChild(renderer.domElement);
+      
+      // Lights
+      const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+      scene.add(ambientLight);
+      
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      dirLight.position.set(5, 5, 5);
+      scene.add(dirLight);
+      
+      // Building model
+      const geometry = new THREE.IcosahedronGeometry(1.5, 0);
+      const material = new THREE.MeshStandardMaterial({ color: colorVal, metalness: 0.3, roughness: 0.6 });
+      const building = new THREE.Mesh(geometry, material);
+      scene.add(building);
+      
+      // Orbit controls
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      
+      // Animate
+      function animate() {
+        requestAnimationFrame(animate);
+        building.rotation.y += 0.005;
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+      
+      // Resize handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+    
+    // Initialize globes if containers exist
+    if (homeGlobe) initThreeGlobe('home-globe', '#3498db');
+    if (galleryGlobe) initThreeGlobe('gallery-globe', '#2c3e50');
+  </script>
+</body>
+</html>
