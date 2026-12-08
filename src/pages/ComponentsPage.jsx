@@ -9,27 +9,51 @@ function ComponentsPage() {
       
       <div style={styles.componentsGrid}>
         <div style={styles.componentCard}>
-          <div style={styles.componentIcon}>📦</div>
+          <img
+            src="https://raw.githubusercontent.com/IfcOpenShell/ifcopenshell/master/doc/images/ifcopshell-logo.svg"
+            alt="IfcOpenShell"
+            style={{
+              width: '50px',
+              height: 'auto',
+              marginBottom: '1rem',
+            }}
+          />
           <h3>Python Package</h3>
           <p>ifc2postgis - Python package with parsing, geometry extraction and database modules for scripted conversions</p>
         </div>
         
         <div style={styles.componentCard}>
-          <div style={styles.componentIcon}>💻</div>
+          <img
+            src="https://www.riverbankcomputing.com/static/img/pyqt5-logo.png"
+            alt="PyQT"
+            style={{
+              width: '50px',
+              height: 'auto',
+              marginBottom: '1rem',
+            }}
+          />
           <h3>Command Line Interface</h3>
           <p>ifc2postgis CLI - Scripted conversion tool for automated IFC to PostGIS workflows</p>
         </div>
         
         <div style={styles.componentCard}>
-          <div style={styles.componentIcon}>🗺️</div>
+          <img
+            src="https://cdn.jsdelivr.net/gh/qgis/QGIS-Website@master/src/images/qgis-logo.svg"
+            alt="QGIS"
+            style={{
+              width: '50px',
+              height: 'auto',
+              marginBottom: '1rem',
+            }}
+          />
           <h3>QGIS Plugin</h3>
           <p>ifc2postgis-qgis - GUI plugin that exposes conversion through QGIS interface and loads tables into the map canvas</p>
         </div>
       </div>
-    </div>
-    
-    <div style={styles.backLink}>
-      <Link to="/" style={styles.backLinkStyle}>← Back to Home</Link>
+      
+      <div style={styles.backLink}>
+        <Link to="/" style={styles.backLinkStyle}>← Back to Home</Link>
+      </div>
     </div>
   );
 }

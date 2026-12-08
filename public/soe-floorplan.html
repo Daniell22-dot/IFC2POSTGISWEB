@@ -30,7 +30,7 @@
     <div class="model-info">
       <p><strong>Model:</strong> IFC architectural model</p>
       <p><strong>Format:</strong> Industry Foundation Classes</p>
-      <p><strong>Features:</strong> Building extraction, spatial data conversion</p>
+      <p><strong>Project:</strong> D:\ifc2postgis - QGIS plugin for IFC to PostGIS conversion</p>
     </div>
     
     <div class="controls">
@@ -50,10 +50,15 @@
     </div>
     
     <div class="stats" id="stats"></div>
+    
+    <div style="margin-top: 1rem; font-size: 0.8rem; color: #6c7c8e;">
+      Libraries: QGIS <img src="https://cdn.jsdelivr.net/gh/qgis/QGIS-Website@master/src/images/qgis-logo.svg" alt="QGIS" style="height: 14px; vertical-align: middle;" /> IfcOpenShell <img src="https://raw.githubusercontent.com/IfcOpenShell/ifcopenshell/master/doc/images/ifcopshell-logo.svg" alt="IfcOpenShell" style="height: 14px; vertical-align: middle;" /> PyQT <img src="https://www.riverbankcomputing.com/static/img/pyqt5-logo.png" alt="PyQT" style="height: 14px; vertical-align: middle;" />
+    </div>
   </div>
 
-  <script type="module">
+    <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js';
+    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/controls/OrbitControls.js';
     
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x1a1a2e);
@@ -74,6 +79,9 @@
     
     const hemiLight = new THREE.HemisphereLight(0x87ceeb, 0x4e4e4e, 0.4);
     scene.add(hemiLight);
+    
+    const orbitControls = new OrbitControls(camera, renderer.domElement);
+    orbitControls.enableDamping = true;
     
     let ifcLoader = null;
     let loaded = false;

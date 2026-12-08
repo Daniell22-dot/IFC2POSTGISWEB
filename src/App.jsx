@@ -11,7 +11,14 @@ function App() {
     <Router>
       {/* Navigation */}
       <nav style={styles.navbar}>
-        <span style={styles.navbarLogo}>ifc2postgis</span>
+        <div style={styles.navbarLeft}>
+          <img
+            src="https://cdn.jsdelivr.net/gh/qgis/QGIS-Website@master/src/images/qgis-logo.svg"
+            alt="QGIS Logo"
+            style={{ height: '32px', marginRight: '0.5rem' }}
+          />
+          <span style={styles.navbarLogo}>ifc2postgis</span>
+        </div>
         <div style={styles.navbarLinks}>
           <Link to="/" style={styles.navLink} className="active">Home</Link>
           <Link to="/components" style={styles.navLink}>Components</a>
@@ -33,22 +40,60 @@ function App() {
       {/* Footer */}
       <footer style={styles.footer}>
         <div style={styles.footerTop}>
-          <div style={styles.footerLogo}>ifc2postgis</div>
-          <p style={styles.footerTagline}>Building made usable as spatial data without leaving QGIS</p>
+          <div style={styles.footerLogo}>
+            <img
+              src="https://cdn.jsdelivr.net/gh/qgis/QGIS-Website@master/src/images/qgis-logo.svg"
+              alt="QGIS Logo"
+              style={{ height: '28px', verticalAlign: 'middle' }}
+            />
+            ifc2postgis
+          </div>
+          <p style={styles.footerTagline}>
+            Building made usable as spatial data without leaving QGIS. Uses official QGIS,
+            IfcOpenShell, and PyQT libraries for IFC to PostGIS conversion.
+          </p>
         </div>
         <div style={styles.footerSocial}>
-          <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank" style={styles.socialLink}>GitHub</a>
-          <a href="https://plugins.qgis.org/plugins/ifc2postgis/" target="_blank" style={styles.socialLink}>QGIS Plugins</a>
+          <a
+            href="https://github.com/Daniell22-dot/Ifc2postGIS"
+            target="_blank"
+            style={styles.socialLink}
+          >
+            GitHub
+          </a>
+          <a
+            href="https://plugins.qgis.org/plugins/ifc2postgis/"
+            target="_blank"
+            style={styles.socialLink}
+          >
+            QGIS Plugins
+          </a>
         </div>
         <div style={styles.footerTech}>
           <span style={styles.techText}>Technologies:</span>
+          <img
+            src="https://www.riverbankcomputing.com/static/img/pyqt5-logo.png"
+            alt="PyQT Logo"
+            style={{
+              height: '20px',
+              verticalAlign: 'middle',
+              marginRight: '0.3rem',
+            }}
+          />
+          <span style={styles.pythonBadge}>Python</span>
+          <img
+            src="https://raw.githubusercontent.com/IfcOpenShell/ifcopenshell/master/doc/images/ifcopshell-logo.svg"
+            alt="IfcOpenShell Logo"
+            style={{
+              height: '20px',
+              verticalAlign: 'middle',
+              marginRight: '0.3rem',
+            }}
+          />
+          <span style={styles.ifcBadge}>IFC</span>
           <span style={styles.qpipBadge}>QPIP</span>
           <span style={styles.postgresBadge}>PostGIS</span>
-          <span style={styles.ifcBadge}>IFC</span>
-          <span style={styles.pythonBadge}>Python</span>
-          <span style={styles.postgresBadge2}>PostgreSQL</span>
           <span style={styles.neonBadge}>Neon</span>
-          <span style={styles.pyqtBadge}>PyQT</span>
         </div>
         <div style={styles.footerBottom}>
           &copy; 2026 ifc2postgis. All rights reserved.
@@ -71,6 +116,11 @@ const styles = {
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: '0.75rem',
+  },
+  navbarLeft: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.5rem',
   },
   navbarLogo: {
     fontSize: '1.3rem',
@@ -195,14 +245,6 @@ const styles = {
   },
   neonBadge: {
     background: '#0E1F3F',
-    color: 'white',
-    padding: '0.2rem 0.5rem',
-    borderRadius: '3px',
-    fontSize: '0.7rem',
-    marginRight: '0.2rem',
-  },
-  pyqtBadge: {
-    background: '#62CDCD',
     color: 'white',
     padding: '0.2rem 0.5rem',
     borderRadius: '3px',
