@@ -7,117 +7,142 @@
   <meta name="keywords" content="IFC, PostGIS, QGIS, BIM, GIS, Python, CLI">
   <meta name="author" content="ifc2postgis">
   <title>ifc2postgis - IFC to PostGIS</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { overflow-x: hidden; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #fafafa; color: #212529; }
-    a { color: #0d6efd; text-decoration: none; }
-    a:hover { color: #0a58ca; }
-    img { max-width: 100%; height: auto; }
-    h1, h2, h3 { margin: 0.5rem 0; }
-    p { line-height: 1.6; }
-    
-    /* Focus */
-    a:focus, button:focus { outline: 2px solid #0d6efd; outline-offset: 2px; }
-    
-    /* Reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
-  
+
   <!-- Navigation -->
-  <nav style="background: #212529; padding: 1rem; position: fixed; width: 100%; top: 0; z-index: 1000;">
-    <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; color: #fff;">
-      <a href="#" style="font-weight: bold; font-size: 1.2rem;">ifc2postgis</a>
-      <div style="display: flex; gap: 1rem;">
-        <a href="#home" style="color: #fff;">Home</a>
-        <a href="#about" style="color: #fff;">About</a>
-        <a href="#download" style="color: #fff;">Download</a>
-      </div>
+  <nav class="navbar">
+    <div class="logo">ifc2postgis</div>
+    <ul class="nav-links">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#download">Download</a></li>
+    </ul>
+    <div class="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
     </div>
   </nav>
 
-  <!-- Hero / Get Started -->
-  <section style="padding: 8rem 1rem 2rem; text-align: center; background: #fff;">
-    <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">ifc2postgis</h1>
-    <p style="font-size: 1.2rem; color: #6c757d; margin-bottom: 2rem;">
-      Convert IFC building models to PostGIS spatial tables
-    </p>
-    <div style="display: inline-block; margin-top: 1rem;">
-      <a href="#download" style="display: inline-block; padding: 0.75rem 1.5rem; background: #0d6efd; color: #fff; border-radius: 4px; text-decoration: no;">Get Started</a>
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div>
+      <h1>ifc2postgis</h1>
+      <p class="tagline">Convert IFC building models to PostGIS spatial tables</p>
+      <p class="subtitle">BIM/GIS interoperability within QGIS</p>
+      <a href="#features" class="cta-btn">Explore Features</a>
     </div>
   </section>
 
-  <!-- About / What is ifc2postgis -->
-  <section style="padding: 2rem 1rem; max-width: 800px; margin: 0 auto;">
-    <h2 style="margin-top: 0;">What is ifc2postgis?</h2>
-    <p>ifc2postgis converts IFC (Industry Foundation Classes) building models into PostGIS spatial tables within QGIS. It reads the IFC spatial hierarchy — site, building, storey and space — extracts 3D geometry with IfcOpenShell, and writes each level into related database tables.</p>
-    
-    <p><strong>The goal</strong> is BIM/GIS interoperability: instead of opening an IFC file in a specialist BIM viewer, the building becomes ordinary spatial data that can be queried with SQL, analysed with PostGIS functions, and styled in QGIS.</p>
-    
-    <h3 style="margin: 1.5rem 0 0.5rem;">Project Screenshots</h3>
-    <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;">
-      <img
-        src="/Assets/ifc2postgis dialog of the plugin in QGIS.jpg"
-        alt="ifc2postgis QGIS Plugin"
-        style={{ width: '48%', borderRadius: '4px' }}
-      />
-      <img
-        src="/Assets/Point Clod loaded to QGIS after Conversion.jpg"
-        alt="Point cloud in QGIS"
-        style={{ width: '48%', borderRadius: '4px' }}
-      />
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="section-header">
+      <h2>Features</h2>
+      <p>What ifc2postgis can do</p>
     </div>
-    <ul style="margin: 0; padding-left: 1.5rem;">
-      <li><strong>Python package</strong> (ifc2postgis) - parsing, geometry extraction and database modules</li>
-      <li><strong>Command line interface</strong> (ifc2postgis) - scripted conversions</li>
-      <li><strong>QGIS plugin</strong> (ifc2postgis-qgis) - GUI and map canvas loading</li>
-      <li>Room-analysis helper for educational facilities</li>
-    </ul>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon">📦</div>
+        <h3>QPIP Auto-Install</h3>
+        <p>No manual pip install needed - QPIP automatically manages Python dependencies</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🗄️</div>
+        <h3>PostGIS Auto-Creation</h3>
+        <p>Works on Neon, Supabase, local PostgreSQL - automatic extension creation</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🗺️</div>
+        <h3>Building Footprint Extraction</h3>
+        <p>Polygons for routing, points for detail - extracts site, building, storey, and space data</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔄</div>
+        <h3>Reparse IFC</h3>
+        <p>Re-convert without QGIS restart - updates existing tables with new IFC data</p>
+      </div>
+    </div>
   </section>
 
   <!-- Three.js Visualization -->
-  <section style="padding: 2rem 1rem; background: #e9ecef;">
-    <div style="max-width: 800px; margin: 0 auto;">
-      <h2 style="margin-top: 0; text-align: center;">IFC 3D Visualization</h2>
-      <p style="text-align: center; color: #6c757d; margin-bottom: 1rem;">Three.js interactive view of IFC building model</p>
-      <div style="height: 350px; background: #1a1a2e; border-radius: 8px; margin: 1rem auto; overflow: hidden;">
-        <p style="color: #6c757d; text-align: center; padding: 2rem;">3D model visualization area</p>
-      </div>
-      <p style="text-align: center; color: #6c757d; font-size: 0.9rem;">
-        The model represents IFC building geometry extracted via ifc2postgis Python package. Supports deKUT-3D-Campus-Digital-Twin models.
-      </p>
+  <section class="threejs-section">
+    <div class="section-header">
+      <h2>IFC 3D Visualization</h2>
+      <p>Three.js interactive view of IFC building model</p>
     </div>
+    <div class="threejs-container" id="threejs-container">
+      <p style="color: #6c757d; text-align: center; padding: 2rem;">3D model visualization area</p>
+    </div>
+    <div class="threejs-ctrls">
+      <button onclick="resetView()">Reset View</button>
+    </div>
+    <p style="text-align: center; color: #6c757d; font-size: 0.9rem;">
+      The model represents IFC building geometry extracted via ifc2postgis Python package. Supports deKUT-3D-Campus-Digital-Twin models.
+    </p>
   </section>
 
-  <!-- Get Started / Download -->
-  <section id="download" style="padding: 2rem 1rem; background: #fff; text-align: center;">
-    <div style="max-width: 600px; margin: 0 auto;">
+  <!-- Download/CTA Section -->
+  <section class="cta-section">
+    <div class="cta-card">
       <h2>Get Started</h2>
       <p>Download the ifc2postgis QGIS plugin or use the Python CLI:</p>
-      <div style="margin: 1.5rem 0; display: flex; justify-content: center; gap: 1rem;">
-        <a href="https://plugins.qgis.org/plugins/ifc2postgis/" style="display: inline-block; padding: 0.5rem 1rem; background: #0d6efd; color: #fff; border-radius: 4px; text-decoration: no;">QGIS Plugin</a>
-        <a href="https://github.com/Daniell22-dot/Ifc2postGIS" style="display: inline-block; padding: 0.5rem 1rem; background: #212529; color: #fff; border-radius: 4px; text-decoration: no;">GitHub</a>
-      </div>
-      <p style="font-size: 0.9rem; margin-top: 1rem;">
-        Requires QGIS 3.x and PostgreSQL with PostGIS enabled.
-      </p>
+      <a href="https://plugins.qgis.org/plugins/ifc2postgis/" class="cta-btn" target="_blank">QGIS Plugin Repository</a>
+      <a href="https://github.com/Daniell22-dot/Ifc2postGIS" class="cta-btn" style="background: #2c3e50; margin-left: 1rem;" target="_blank">GitHub Releases</a>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer style="padding: 1.5rem; background: #212529; color: #fff; text-align: center; margin-top: -2rem;">
-    <p>&copy; 2026 ifc2postgis. All rights reserved.</p>
-    <p style="font-size: 0.8rem; margin-top: 0.5rem;">
-      Technologies: QGIS <img src="https://cdn.jsdelivr.net/gh/qgis/QGIS-Website@master/src/images/qgis-logo.svg" alt="QGIS" style="height: 16px; vertical-align: middle;" />&nbsp;
-      IfcOpenShell <img src="https://raw.githubusercontent.com/IfcOpenShell/ifcopenshell/master/doc/images/ifcopshell-logo.svg" alt="IfcOpenShell" style="height: 16px; vertical-align: middle;" />&nbsp;
-      Python <img src="https://www.riverbankcomputing.com/static/img/pyqt5-logo.png" alt="PyQT" style="height: 16px; vertical-align: middle;" />&nbsp;
-      PostGIS &nbsp;Neon
-    </p>
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="logo">ifc2postgis</div>
+      <p class="tagline">Building made usable as spatial data without leaving QGIS</p>
+    </div>
+    <div class="social-links">
+      <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank">GitHub</a>
+      <a href="https://plugins.qgis.org/plugins/ifc2postgis/" target="_blank">QGIS Plugins</a>
+    </div>
+    <div class="tech-section">
+      <h3>Technologies</h3>
+      <div class="tech-badges">
+        <span class="badge">QPIP</span>
+        <span class="badge">PostGIS</span>
+        <span class="badge">IFC</span>
+        <span class="badge">Python</span>
+        <span class="badge">Neon</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 ifc2postgis. All rights reserved.</p>
+      <a href="#home" style="color: var(--secondary);">Back to top</a>
+    </div>
   </footer>
 
+  <script>
+    // Navigation toggle for mobile
+    const hamburger = document.querySelector('.hamburger');
+    const navLinks = document.querySelector('.nav-links');
+    
+    hamburger.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+
+    // Close mobile menu on link click
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+      });
+    });
+
+    // Three.js reset view
+    function resetView() {
+      const threejsContainer = document.getElementById('threejs-container');
+      if (threejsContainer) {
+        // Simple reset - could be enhanced with actual Three.js control
+        threejsContainer.innerHTML = '<p style="color: #6c757d; text-align: center; padding: 2rem;">3D model visualization area</p>';
+      }
+    }
+  </script>
 </body>
 </html>
