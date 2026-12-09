@@ -10,12 +10,14 @@ function ComponentsPage() {
       <div style={styles.componentsGrid}>
         <div style={styles.componentCard}>
           <img
-            src="https://raw.githubusercontent.com/IfcOpenShell/ifcopenshell/master/doc/images/ifcopshell-logo.svg"
-            alt="IfcOpenShell"
+            src="/Assets/QPIP wizard to ensure all dependancies are installed.jpg"
+            alt="QPIP wizard"
             style={{
-              width: '50px',
-              height: 'auto',
+              width: '100%',
+              borderRadius: '8px',
               marginBottom: '1rem',
+              height: '200px',
+              objectFit: 'cover',
             }}
           />
           <h3>Python Package</h3>
@@ -24,12 +26,14 @@ function ComponentsPage() {
         
         <div style={styles.componentCard}>
           <img
-            src="https://www.riverbankcomputing.com/static/img/pyqt5-logo.png"
-            alt="PyQT"
+            src="/Assets/Story tabe..this a neon database storey table shows Ground floor fisrt and second floor.jpg"
+            alt="Neon database story table"
             style={{
-              width: '50px',
-              height: 'auto',
+              width: '100%',
+              borderRadius: '8px',
               marginBottom: '1rem',
+              height: '200px',
+              objectFit: 'cover',
             }}
           />
           <h3>Command Line Interface</h3>
@@ -38,12 +42,14 @@ function ComponentsPage() {
         
         <div style={styles.componentCard}>
           <img
-            src="https://cdn.jsdelivr.net/gh/qgis/QGIS-Website@master/src/images/qgis-logo.svg"
-            alt="QGIS"
+            src="/Assets/Point Cloeds labelled with long names(long_name).jpg"
+            alt="Point clouds with long names"
             style={{
-              width: '50px',
-              height: 'auto',
+              width: '100%',
+              borderRadius: '8px',
               marginBottom: '1rem',
+              height: '200px',
+              objectFit: 'cover',
             }}
           />
           <h3>QGIS Plugin</h3>
