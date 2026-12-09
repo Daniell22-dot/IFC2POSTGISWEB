@@ -17,6 +17,7 @@
     <ul class="nav-links">
       <li><a href="#home" class="active">Home</a></li>
       <li><a href="#features">Features</a></li>
+      <li><a href="#documentation">Documentation</a></li>
       <li><a href="#download">Download</a></li>
     </ul>
     <div class="hamburger">
@@ -62,6 +63,34 @@
         <div class="icon">🔄</div>
         <h3>Reparse IFC</h3>
         <p>Re-convert without QGIS restart - updates existing tables with new IFC data</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Documentation Section -->
+  <section class="documentation-section" id="documentation">
+    <div class="section-header">
+      <h2>Documentation</h2>
+      <p>Comprehensive guides for the ifc2postgis project</p>
+    </div>
+    <div class="docs-grid">
+      <div class="doc-card">
+        <div class="doc-icon">📦</div>
+        <h3>Plugin Documentation</h3>
+        <p>Full QGIS plugin user guide, installation, and troubleshooting</p>
+        <a href="/docs/plugin_documentation.md" target="_blank" class="doc-link">Read Documentation →</a>
+      </div>
+      <div class="doc-card">
+        <div class="doc-icon">💻</div>
+        <h3>CLI Documentation</h3>
+        <p>Command-line interface usage, options, and Python API integration</p>
+        <a href="/docs/cli_documentation.md" target="_blank" class="doc-link">Read Documentation →</a>
+      </div>
+      <div class="doc-card">
+        <div class="doc-icon"></div>
+        <h3>Python Package</h3>
+        <p>Python package API, examples, and module reference</p>
+        <a href="/docs/package_documentation.md" target="_blank" class="doc-link">Read Documentation →</a>
       </div>
     </div>
   </section>
@@ -135,11 +164,22 @@
       });
     });
 
+    // Documentation section scroll
+    document.querySelectorAll('.doc-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href').substring(1);
+        const targetSection = document.getElementById(targetId);
+        if (targetSection) {
+          targetSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
     // Three.js reset view
     function resetView() {
       const threejsContainer = document.getElementById('threejs-container');
       if (threejsContainer) {
-        // Simple reset - could be enhanced with actual Three.js control
         threejsContainer.innerHTML = '<p style="color: #6c757d; text-align: center; padding: 2rem;">3D model visualization area</p>';
       }
     }
