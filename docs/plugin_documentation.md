@@ -4,6 +4,25 @@
 
 ifc2postgis is a QGIS plugin that converts IFC (Industry Foundation Classes) building models into PostGIS spatial tables. It enables BIM/GIS interoperability by extracting the IFC spatial hierarchy (site, building, storey, space) and writing each level into related database tables within QGIS.
 
+### Workflow at a glance
+
+1. Install and enable **ifc2postgis** from the QGIS Plugin Manager.
+2. Select an IFC file, configure the PostgreSQL connection, schema, and coordinate reference system.
+3. Run the conversion and review the progress log.
+4. Load the generated layers into QGIS and inspect their attributes or query the PostGIS tables.
+
+The screenshots below show the plugin interface and example output. They are illustrative; your dialogs and data will vary by QGIS version, IFC model, and database provider.
+
+![ifc2postgis conversion dialog in QGIS](../public/Assets/ifc2postgis_dialog_of_the_plugin_in_QGIS.jpg)
+
+![QPIP dependency manager in QGIS](../public/Assets/QPIP%20wizard%20to%20ensure%20all%20dependancies%20are%20installed.jpg)
+
+![Converted IFC space features in QGIS](../public/Assets/Attribut%20Table.jpg)
+
+![Converted IFC storeys in a PostgreSQL database](../public/Assets/Story_tabe..this_a_neon_database_storey_table_shows_Ground_floor_fist_and_second_floor.jpg)
+
+> **Protect database credentials:** Use a connection string with your own credentials in QGIS, but never publish real passwords, tokens, or private connection details in screenshots, logs, or source control.
+
 ## Features
 
 - **QPIP Auto-Install**: No manual pip install needed - QPIP automatically manages Python dependencies
@@ -21,7 +40,7 @@ ifc2postgis is a QGIS plugin that converts IFC (Industry Foundation Classes) bui
 2. Go to **Plugins** → **Manage Plugins**
 3. Search for "ifc2postgis"
 4. Click **Install** (or click the download button next to it)
-5. Once installed, click **Enable** to load the plugin
+5. Once installed, click **Enable** to load the plugin. QPIP may open to manage required Python dependencies; follow its prompts and restart QGIS if it requests one.
 
 ### Manual Installation
 
@@ -53,19 +72,19 @@ python -m pip install -e .
 | Option | Description |
 |--------|-------------|
 | **IFC File** | Browse and select your IFC file |
-| **PostgreSQL Connection URL** | Enter your PostgreSQL connection string (e.g., `postgresql://user:pass@host:5432/dbname`) |
+| **PostgreSQL Connection URL** | Enter your database connection string (for example, `postgresql://<user>:<password>@<host>:5432/<database>`). Keep the real credentials private. |
 | **Schema** | Database schema name (default: `public`) |
 | **Coordinate Reference System (CRS)** | Select the EPSG code for your data (e.g., `EPSG:4326` for WGS84) |
 | **Use local coordinates (SRID 0)** | Enable if you don't want to use a geographic CRS |
-| **Drop existing tables** | Check to drop tables before re-conversion |
+| **Drop existing tables** | Recreate target tables before conversion. This can delete existing data; back up the target schema first. |
 | **Run room analysis on spaces** | Enable to analyze room spaces and areas |
 
 ### 3. Running the Conversion
 
-1. Fill in the configuration options
-2. Click the **Convert IFC** button
-3. Wait for the progress bar to complete
-4. A success message will appear if conversion completes
+1. Fill in the configuration options and verify the target database and schema.
+2. Click **Convert IFC**.
+3. Wait for the progress bar and conversion log to finish.
+4. Review the completion message and log for errors before loading the layers.
 
 ### 4. Loading Layers into QGIS
 

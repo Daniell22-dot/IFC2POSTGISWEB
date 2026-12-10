@@ -1,6 +1,8 @@
 # ifc2postgis Marketing Website
 
-A React + Three.js marketing website for the ifc2postgis QGIS plugin.
+A responsive marketing website for the ifc2postgis GeoBIM toolkit and QGIS plugin.
+The homepage is the standalone HTML page in `public/index.html`; its screenshots and
+plugin icon are served from `public/Assets/`.
 
 ## Features Demonstrated
 - QPIP automatic dependency management
@@ -9,6 +11,9 @@ A React + Three.js marketing website for the ifc2postgis QGIS plugin.
 - Reparse IFC capability
 
 ## Quick Start
+
+The development server serves the standalone marketing page and static assets.
+
 ```bash
 npm install
 npm start
