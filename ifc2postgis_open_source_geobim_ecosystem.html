@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ifc2postgis — Open-Source GeoBIM Ecosystem | Python, CLI & QGIS Plugin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slatebg: '#0B1120',
+            cardbg: '#111827',
+            cardhover: '#1E293B',
+            postgis: '#10B981',
+            bimcyan: '#38BDF8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0B1120;
+      color: #F8FAFC;
+    }
+    /* Architectural Blueprint Grid Background */
+    .blueprint-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    }
+    .blueprint-grid-fine {
+      background-size: 10px 10px;
+      background-image: 
+        linear-gradient(to right, rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+    }
+    /* Custom scrollbar for code blocks */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification for Copy / Actions -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-slate-900/95 px-4 py-3 text-sm font-medium text-emerald-300 shadow-2xl backdrop-blur-md transition-all">
+    <svg class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-msg">Copied to clipboard!</span>
+  </div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0B1120]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400/20 to-emerald-500/20 border border-sky-400/30 group-hover:border-emerald-400/50 transition-colors">
+          <svg class="h-5 w-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+            <line x1="12" y1="22.08" x2="12" y2="12" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-mono text-base font-bold tracking-tight text-white">ifc2<span class="text-emerald-400">postgis</span></span>
+          <span class="text-[10px] font-medium uppercase tracking-widest text-slate-400">GeoBIM Ecosystem</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#products" class="hover:text-sky-400 transition-colors">Products</a>
+        <a href="#interactive-demo" class="hover:text-sky-400 transition-colors">Interactive Demo</a>
+        <a href="#comparison" class="hover:text-sky-400 transition-colors">Compare</a>
+        <a href="#schema" class="hover:text-emerald-400 transition-colors">PostGIS Schema</a>
+        <a href="#benchmarks" class="hover:text-emerald-400 transition-colors">SOE.ifc Benchmark</a>
+      </nav>
+
+      <!-- CTA Buttons -->
+      <div class="hidden sm:flex items-center gap-3">
+        <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-slate-500 hover:bg-slate-800 transition-all">
+          <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          View on GitHub
+        </a>
+        <a href="https://plugins.qgis.org" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition-all">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Install QGIS Plugin
+        </a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-btn" class="md:hidden rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800" aria-label="Toggle Menu">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden border-t border-slate-800 bg-[#0B1120] px-4 py-4 md:hidden">
+      <div class="flex flex-col space-y-3 text-sm font-medium text-slate-300">
+        <a href="#products" class="py-1 hover:text-sky-400">Three Products</a>
+        <a href="#interactive-demo" class="py-1 hover:text-sky-400">Interactive Demo</a>
+        <a href="#comparison" class="py-1 hover:text-sky-400">Product Comparison</a>
+        <a href="#schema" class="py-1 hover:text-emerald-400">PostGIS 3D Schema</a>
+        <a href="#benchmarks" class="py-1 hover:text-emerald-400">SOE.ifc Benchmark</a>
+        <div class="pt-2 flex flex-col gap-2">
+          <a href="https://plugins.qgis.org" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-emerald-500 py-2.5 text-center font-semibold text-slate-950">Install QGIS Plugin</a>
+          <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-700 bg-slate-800 py-2.5 text-center font-semibold text-white">View on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative overflow-hidden blueprint-grid border-b border-slate-800/80 pt-14 pb-20 lg:pt-20 lg:pb-28">
+    <!-- Subtle radial glow -->
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[420px] w-[780px] rounded-full bg-gradient-to-r from-sky-500/10 via-emerald-500/10 to-teal-500/10 blur-3xl"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- Status & Tech Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Live on plugins.qgis.org
+        </span>
+        <span class="inline-flex items-center rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 font-mono text-xs font-medium text-sky-300">
+          Python 3.13+
+        </span>
+        <span class="inline-flex items-center rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 font-mono text-xs font-medium text-slate-300">
+          IfcOpenShell &ge; 0.9.0
+        </span>
+        <span class="inline-flex items-center rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 font-mono text-xs font-medium text-slate-300">
+          MIT Open Source
+        </span>
+      </div>
+
+      <!-- Main Hero Headline -->
+      <div class="mx-auto max-w-4xl text-center">
+        <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-6xl leading-[1.1]">
+          Bridge BIM and GIS. <br class="hidden sm:inline" />
+          <span class="bg-gradient-to-r from-sky-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent">Natively in 3D.</span>
+        </h1>
+        <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          An open-source GeoBIM ecosystem that extracts <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-sm text-sky-300">IfcSite &rarr; IfcBuilding &rarr; IfcBuildingStorey &rarr; IfcSpace</code> hierarchies and writes native 3D <code class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-sm text-emerald-300">GeometryZ</code> tables directly into PostgreSQL/PostGIS.
+        </p>
+      </div>
+
+      <!-- Interactive Quick-Install Switcher Box -->
+      <div class="mx-auto mt-10 max-w-2xl rounded-2xl border border-slate-700/80 bg-[#111827]/95 p-2 shadow-2xl backdrop-blur">
+        <!-- Switcher Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-900/90 p-1.5">
+          <button onclick="setQuickInstall('qgis')" id="qi-tab-qgis" class="qi-tab rounded-lg bg-emerald-500/15 border border-emerald-500/40 py-2 px-3 text-xs sm:text-sm font-semibold text-emerald-300 transition-all">
+            1. QGIS Plugin
+          </button>
+          <button onclick="setQuickInstall('cli')" id="qi-tab-cli" class="qi-tab rounded-lg border border-transparent py-2 px-3 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all">
+            2. CLI Tool
+          </button>
+          <button onclick="setQuickInstall('python')" id="qi-tab-python" class="qi-tab rounded-lg border border-transparent py-2 px-3 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all">
+            3. Python Package
+          </button>
+        </div>
+
+        <!-- Command Display + Copy -->
+        <div class="mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#0B1120] px-4 py-3.5 border border-slate-800">
+          <div class="flex items-center gap-3 overflow-x-auto">
+            <span id="qi-prompt" class="select-none font-mono text-xs font-bold text-emerald-400">QGIS</span>
+            <code id="qi-command" class="whitespace-nowrap font-mono text-xs sm:text-sm text-slate-200">
+              QGIS Desktop &rarr; Plugins &rarr; Manage and Install Plugins &rarr; Search "ifc2postgis"
+            </code>
+          </div>
+          <button onclick="copyQuickInstall()" class="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300 transition-all" title="Copy command">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="qi-copy-label">Copy</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Architectural Pipeline Diagram (SVG + CSS) -->
+      <div class="mx-auto mt-14 max-w-5xl rounded-2xl border border-slate-800 bg-[#111827]/80 p-6 sm:p-8 backdrop-blur">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+          <!-- Step 1: BIM Authoring -->
+          <div class="flex-1 text-center md:text-left rounded-xl border border-slate-800 bg-slate-900/70 p-4 w-full">
+            <div class="flex items-center justify-center md:justify-start gap-2 text-sky-400 mb-1.5">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider">1. AEC / BIM Input</span>
+            </div>
+            <p class="text-sm font-semibold text-white">IFC 2x3 / IFC4 Models</p>
+            <p class="mt-1 text-xs text-slate-400">Revit, ArchiCAD, SketchUp, Civil 3D, InfraWorks</p>
+          </div>
+
+          <!-- Connector Arrow -->
+          <div class="flex items-center justify-center text-slate-500 rotate-90 md:rotate-0">
+            <svg class="h-6 w-6 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </div>
+
+          <!-- Step 2: ifc2postgis Core -->
+          <div class="flex-1 text-center md:text-left rounded-xl border border-emerald-500/40 bg-gradient-to-br from-sky-500/10 to-emerald-500/10 p-4 w-full shadow-lg shadow-emerald-500/5">
+            <div class="flex items-center justify-center md:justify-start gap-2 text-emerald-400 mb-1.5">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider">2. ifc2postgis Engine</span>
+            </div>
+            <p class="text-sm font-semibold text-white">IfcOpenShell World Coords</p>
+            <p class="mt-1 text-xs text-slate-300">Python API &bull; Click CLI &bull; QGIS PyQT Plugin</p>
+          </div>
+
+          <!-- Connector Arrow -->
+          <div class="flex items-center justify-center text-slate-500 rotate-90 md:rotate-0">
+            <svg class="h-6 w-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </div>
+
+          <!-- Step 3: PostGIS + QGIS Output -->
+          <div class="flex-1 text-center md:text-left rounded-xl border border-slate-800 bg-slate-900/70 p-4 w-full">
+            <div class="flex items-center justify-center md:justify-start gap-2 text-teal-300 mb-1.5">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider">3. Spatial Database</span>
+            </div>
+            <p class="text-sm font-semibold text-white">4 Relational 3D Tables</p>
+            <p class="mt-1 text-xs text-slate-400">GeometryZ, GlobalId FKs &amp; Zoning Analytics</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THREE-PRODUCT SHOWCASE CARDS -->
+  <section id="products" class="py-20 border-b border-slate-800/80">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">One Engine &bull; Three Interfaces</p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">Built for Every GeoBIM Workflow</h2>
+        <p class="mt-3 text-base text-slate-400">
+          Whether you are building automated ETL microservices, running batch server migrations, or analyzing building footprints inside QGIS without writing code, <code class="font-mono text-slate-200">ifc2postgis</code> meets your team where they work.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <!-- Product 1: Python Package -->
+        <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#111827] p-7 hover:border-sky-400/50 transition-all group">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-500/10 border border-sky-400/30 text-sky-400">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <span class="rounded-full bg-sky-500/10 border border-sky-400/20 px-3 py-1 font-mono text-xs font-semibold text-sky-300">Python 3.13+ API</span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-sky-300 transition-colors">1. Python Package</h3>
+            <p class="mt-1 font-mono text-xs text-slate-400">import ifc2postgis</p>
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+              Modular programmatic library built on <span class="text-white font-medium">IfcOpenShell (&ge;0.9.0)</span>. Embed 3D IFC hierarchy traversal, world-coordinate WKT extraction, and schema creation directly inside custom spatial ETL pipelines and FastAPI backends.
+            </p>
+            <ul class="mt-5 space-y-2.5 text-xs text-slate-300 font-mono">
+              <li class="flex items-center gap-2"><span class="text-sky-400">&bull;</span> process_ifc() &amp; element_to_wkt()</li>
+              <li class="flex items-center gap-2"><span class="text-sky-400">&bull;</span> build_geometry_settings()</li>
+              <li class="flex items-center gap-2"><span class="text-sky-400">&bull;</span> create_schema() &amp; analyze_spaces()</li>
+            </ul>
+          </div>
+          <div class="mt-8 pt-5 border-t border-slate-800/80 flex items-center justify-between">
+            <span class="text-xs text-slate-400">For Spatial Data Engineers</span>
+            <button onclick="activateDemoTab('python')" class="text-xs font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1">
+              Inspect API &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Product 2: CLI Tool -->
+        <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#111827] p-7 hover:border-teal-400/50 transition-all group">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-500/10 border border-teal-400/30 text-teal-300">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <polyline points="4 17 10 11 4 5"></polyline>
+                  <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+              </div>
+              <span class="rounded-full bg-teal-500/10 border border-teal-400/20 px-3 py-1 font-mono text-xs font-semibold text-teal-300">Click CLI</span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-teal-300 transition-colors">2. CLI Tool</h3>
+            <p class="mt-1 font-mono text-xs text-slate-400">$ ifc2postgis --input model.ifc</p>
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+              High-speed terminal utility designed for headless Linux/Windows servers, cron jobs, and CI/CD pipelines. Includes built-in SRID validation, SQL-injection-safe schema targeting, and idempotent <code class="font-mono text-xs text-teal-300">ON CONFLICT</code> upserts.
+            </p>
+            <ul class="mt-5 space-y-2.5 text-xs text-slate-300 font-mono">
+              <li class="flex items-center gap-2"><span class="text-teal-400">&bull;</span> --srid 0 (Local) or EPSG codes</li>
+              <li class="flex items-center gap-2"><span class="text-teal-400">&bull;</span> --schema &amp; --drop table controls</li>
+              <li class="flex items-center gap-2"><span class="text-teal-400">&bull;</span> Managed cleanly via Poetry</li>
+            </ul>
+          </div>
+          <div class="mt-8 pt-5 border-t border-slate-800/80 flex items-center justify-between">
+            <span class="text-xs text-slate-400">For DevOps &amp; Batch Pipelines</span>
+            <button onclick="activateDemoTab('cli')" class="text-xs font-semibold text-teal-300 hover:text-teal-200 inline-flex items-center gap-1">
+              Test Terminal &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Product 3: QGIS Desktop Plugin -->
+        <div class="relative flex flex-col justify-between rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-500/5 to-[#111827] p-7 shadow-xl shadow-emerald-500/5 hover:border-emerald-400 transition-all group">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-400">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                  <line x1="8" y1="2" x2="8" y2="18"></line>
+                  <line x1="16" y1="6" x2="16" y2="22"></line>
+                </svg>
+              </div>
+              <span class="rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">Official QGIS Plugin</span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">3. QGIS Desktop Plugin</h3>
+            <p class="mt-1 font-mono text-xs text-emerald-300/80">Published on plugins.qgis.org</p>
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+              No-code PyQT graphical interface inside <span class="text-white font-medium">QGIS (&ge;3.28)</span> built for architects, urban planners, and GIS analysts. Converts IFC files from Revit, ArchiCAD, SketchUp, InfraWorks &amp; Civil 3D with one-click map loading and automated Space Zoning.
+            </p>
+            <ul class="mt-5 space-y-2.5 text-xs text-slate-300 font-mono">
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&bull;</span> Zero terminal or coding required</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&bull;</span> Automated Space Zoning Classifier</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&bull;</span> Instant QGIS Map Canvas loading</li>
+            </ul>
+          </div>
+          <div class="mt-8 pt-5 border-t border-slate-800/80 flex items-center justify-between">
+            <span class="text-xs text-slate-400">For Architects &amp; GIS Analysts</span>
+            <button onclick="activateDemoTab('qgis')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1">
+              Preview Plugin UI &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE TABBED EXPLORER -->
+  <section id="interactive-demo" class="py-20 blueprint-grid-fine border-b border-slate-800/80">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">Hands-On Exploration</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">Interactive Product Sandbox</h2>
+          <p class="mt-2 text-sm text-slate-400">Switch between the three tools to explore real code, simulate CLI flags, or test the QGIS PyQT dialog.</p>
+        </div>
+
+        <!-- Tab Selector Pills -->
+        <div class="inline-flex rounded-xl border border-slate-700 bg-[#111827] p-1.5 self-start">
+          <button onclick="switchDemoTab('qgis')" id="demo-btn-qgis" class="demo-tab-btn rounded-lg bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 transition-all">
+            QGIS Plugin GUI
+          </button>
+          <button onclick="switchDemoTab('cli')" id="demo-btn-cli" class="demo-tab-btn rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+            CLI Simulator
+          </button>
+          <button onclick="switchDemoTab('python')" id="demo-btn-python" class="demo-tab-btn rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+            Python Package API
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: QGIS DESKTOP PLUGIN MOCKUP -->
+      <div id="demo-panel-qgis" class="demo-panel grid grid-cols-1 lg:grid-cols-12 gap-6 rounded-2xl border border-slate-700/80 bg-[#111827] p-5 sm:p-7 shadow-2xl">
+        <!-- Left: PyQT Dialog Mockup -->
+        <div class="lg:col-span-6 rounded-xl border border-slate-700 bg-slate-900 overflow-hidden shadow-lg">
+          <!-- Window Title Bar -->
+          <div class="flex items-center justify-between bg-slate-800 px-4 py-2.5 border-b border-slate-700">
+            <div class="flex items-center gap-2">
+              <span class="h-3 w-3 rounded-full bg-rose-500/80"></span>
+              <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
+              <span class="h-3 w-3 rounded-full bg-emerald-500/80"></span>
+              <span class="ml-2 font-sans text-xs font-semibold text-slate-200">IFC to PostGIS Converter — QGIS Plugin (v0.1.0)</span>
+            </div>
+            <span class="rounded bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] text-emerald-300">PyQT6</span>
+          </div>
+
+          <!-- PyQT Form Controls -->
+          <div class="p-5 space-y-4 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-300 mb-1">IFC Building Model (.ifc)</label>
+              <div class="flex gap-2">
+                <input id="qgis-ifc-input" type="text" value="D:/GeoBIM_Projects/SOE.ifc" readonly class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-slate-200 focus:outline-none" />
+                <button onclick="cycleIfcFile()" class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 font-semibold text-slate-200 hover:bg-slate-700 whitespace-nowrap">
+                  Browse...
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-300 mb-1">PostgreSQL / PostGIS Connection URL</label>
+              <input type="text" value="postgresql://gis_admin:••••••@localhost:5432/urban_bim" readonly class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-slate-300" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">Target Schema</label>
+                <input id="qgis-schema-input" type="text" value="public" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-emerald-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-300 mb-1">SRID (EPSG / Local)</label>
+                <select id="qgis-srid-select" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sky-300">
+                  <option value="4326">4326 (WGS 84)</option>
+                  <option value="32633">32633 (UTM Zone 33N)</option>
+                  <option value="0">0 (Local Cartesian)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300">
+                <input id="qgis-zoning-check" type="checkbox" checked class="h-4 w-4 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" />
+                <span>Run automated Space Zoning Analysis</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-400">
+                <input id="qgis-drop-check" type="checkbox" class="h-4 w-4 rounded border-slate-600 bg-slate-800 text-amber-500" />
+                <span>Drop existing tables</span>
+              </label>
+            </div>
+
+            <div class="pt-2 flex items-center gap-3">
+              <button onclick="runQgisSimulation()" class="w-full rounded-lg bg-emerald-500 py-2.5 px-4 font-semibold text-slate-950 hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/20">
+                Convert IFC &amp; Load to Map Canvas
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Simulated QGIS Map Canvas & Zoning Output -->
+        <div class="lg:col-span-6 flex flex-col justify-between rounded-xl border border-slate-700 bg-slate-950 p-5">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                <span class="font-mono text-xs font-semibold text-slate-200">QGIS Map Canvas &amp; Zoning Output</span>
+              </div>
+              <span id="qgis-canvas-badge" class="font-mono text-[11px] text-emerald-400">4 PostGIS Layers Loaded</span>
+            </div>
+
+            <!-- Vector Architectural Floorplan SVG Preview -->
+            <div class="relative rounded-lg border border-slate-800 bg-[#080D19] p-4 overflow-hidden">
+              <svg viewBox="0 0 420 175" class="w-full h-40">
+                <!-- Grid lines -->
+                <g stroke="#1E293B" stroke-width="0.5">
+                  <line x1="0" y1="35" x2="420" y2="35" />
+                  <line x1="0" y1="70" x2="420" y2="70" />
+                  <line x1="0" y1="105" x2="420" y2="105" />
+                  <line x1="0" y1="140" x2="420" y2="140" />
+                  <line x1="70" y1="0" x2="70" y2="175" />
+                  <line x1="140" y1="0" x2="140" y2="175" />
+                  <line x1="210" y1="0" x2="210" y2="175" />
+                  <line x1="280" y1="0" x2="280" y2="175" />
+                  <line x1="350" y1="0" x2="350" y2="175" />
+                </g>
+                <!-- Site Boundary -->
+                <rect x="20" y="15" width="380" height="145" rx="6" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="28" y="29" fill="#38BDF8" font-family="JetBrains Mono" font-size="9">ifc_site (GlobalId: 2O2Fr$t4X7Zf8NOew3FLOH)</text>
+
+                <!-- Building Footprint -->
+                <rect x="40" y="38" width="340" height="110" rx="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
+
+                <!-- Classified Spaces (Zoning Colors) -->
+                <!-- Residential -->
+                <rect x="52" y="48" width="110" height="42" fill="#10B981" fill-opacity="0.25" stroke="#10B981" stroke-width="1.2" />
+                <text x="60" y="72" fill="#6EE7B7" font-family="JetBrains Mono" font-size="8.5">Residential (42)</text>
+
+                <!-- Commercial -->
+                <rect x="170" y="48" width="105" height="42" fill="#38BDF8" fill-opacity="0.25" stroke="#38BDF8" stroke-width="1.2" />
+                <text x="178" y="72" fill="#7DD3FC" font-family="JetBrains Mono" font-size="8.5">Commercial (31)</text>
+
+                <!-- Industrial -->
+                <rect x="283" y="48" width="85" height="42" fill="#F59E0B" fill-opacity="0.25" stroke="#F59E0B" stroke-width="1.2" />
+                <text x="290" y="72" fill="#FCD34D" font-family="JetBrains Mono" font-size="8.5">Industrial (15)</text>
+
+                <!-- Corridor / Other -->
+                <rect x="52" y="98" width="316" height="38" fill="#64748B" fill-opacity="0.25" stroke="#94A3B8" stroke-width="1" />
+                <text x="145" y="120" fill="#CBD5E1" font-family="JetBrains Mono" font-size="8.5">Circulation &amp; Other Spaces (17)</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Console Output in QGIS -->
+          <div id="qgis-log-output" class="mt-4 rounded-lg border border-slate-800 bg-slate-900/90 p-3.5 font-mono text-xs text-slate-300 leading-relaxed">
+            <div class="text-emerald-400 font-semibold">&#10003; Conversion Complete: SOE.ifc &rarr; PostGIS (SRID: 4326)</div>
+            <div class="text-slate-400 mt-1">Inserted: 1 Site | 1 Building | 3 Storeys | 105 Spaces (GeometryZ)</div>
+            <div class="text-sky-300 mt-1">Zoning Summary: Residential: 42 | Commercial: 31 | Industrial: 15 | Other: 17</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CLI SIMULATOR -->
+      <div id="demo-panel-cli" class="demo-panel hidden rounded-2xl border border-slate-700/80 bg-[#111827] p-5 sm:p-7 shadow-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- CLI Flag Builder -->
+          <div class="lg:col-span-5 space-y-4">
+            <h3 class="text-lg font-bold text-white">Configure CLI Flags</h3>
+            <p class="text-xs text-slate-400">Toggle Click CLI options below and execute a simulated server-side conversion.</p>
+
+            <div>
+              <label class="block font-mono text-xs text-slate-300 mb-1.5">--srid (-s) Spatial Reference</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="setCliSrid('4326')" id="cli-srid-4326" class="cli-srid-btn rounded-lg border border-teal-400 bg-teal-500/15 py-2 font-mono text-xs font-semibold text-teal-300">4326</button>
+                <button onclick="setCliSrid('32633')" id="cli-srid-32633" class="cli-srid-btn rounded-lg border border-slate-700 bg-slate-900 py-2 font-mono text-xs text-slate-400">32633</button>
+                <button onclick="setCliSrid('0')" id="cli-srid-0" class="cli-srid-btn rounded-lg border border-slate-700 bg-slate-900 py-2 font-mono text-xs text-slate-400">0 (Local)</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-mono text-xs text-slate-300 mb-1.5">--schema Target PostgreSQL Schema</label>
+              <select id="cli-schema-select" onchange="updateCliCommand()" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-200">
+                <option value="public">public</option>
+                <option value="geobim">geobim</option>
+                <option value="campus_3d">campus_3d</option>
+              </select>
+            </div>
+
+            <div class="pt-1">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs text-slate-300">
+                <input id="cli-drop-toggle" type="checkbox" onchange="updateCliCommand()" class="h-4 w-4 rounded border-slate-600 bg-slate-800 text-amber-500" />
+                <span>Include <code class="font-mono text-amber-300">--drop</code> (Recreate tables)</span>
+              </label>
+            </div>
+
+            <button onclick="runCliSimulation()" class="w-full rounded-lg bg-teal-400 py-2.5 px-4 font-mono text-xs font-bold text-slate-950 hover:bg-teal-300 transition-all">
+              &#9654; Run Command in Terminal
+            </button>
+          </div>
+
+          <!-- Terminal Output Window -->
+          <div class="lg:col-span-7 rounded-xl border border-slate-800 bg-[#070B14] overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between bg-slate-900 px-4 py-2.5 border-b border-slate-800">
+              <span class="font-mono text-xs text-slate-400">bash — poetry run ifc2postgis</span>
+              <button onclick="copyCliCommand()" class="font-mono text-xs text-teal-400 hover:text-teal-300">Copy Command</button>
+            </div>
+            <div class="p-4 font-mono text-xs leading-relaxed flex-1 space-y-3 overflow-x-auto">
+              <div class="text-slate-200">
+                <span class="text-emerald-400 select-none">$ </span>
+                <span id="cli-live-cmd" class="text-sky-300">ifc2postgis --input SOE.ifc --db-url "postgresql://user:pass@localhost:5432/bim_db" --srid 4326 --schema public</span>
+              </div>
+              <div id="cli-terminal-logs" class="space-y-1 text-slate-400 border-t border-slate-800/80 pt-3">
+                <div>[INFO] Opening IFC model: SOE.ifc (IFC2X3)...</div>
+                <div>[INFO] Configuring IfcOpenShell geometry settings (USE_WORLD_COORDINATES=True)...</div>
+                <div>[INFO] Validated SRID=4326 and schema='public'</div>
+                <div>[DB]   Verified 4 relational tables (ifc_site, ifc_building, ifc_storey, ifc_space)</div>
+                <div>[PARSE] Extracted 1 IfcSite, 1 IfcBuilding, 3 IfcBuildingStorey, 105 IfcSpace</div>
+                <div class="text-emerald-400 font-semibold">[DONE] Successfully committed 110 3D GeometryZ features to PostGIS in 1.42s.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PYTHON PACKAGE API -->
+      <div id="demo-panel-python" class="demo-panel hidden rounded-2xl border border-slate-700/80 bg-[#111827] p-5 sm:p-7 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-white">Programmatic Python 3.13+ API</h3>
+            <p class="text-xs text-slate-400">Import core modules from <code class="font-mono text-sky-300">ifc2postgis.parser</code>, <code class="font-mono text-sky-300">ifc2postgis.database</code>, and <code class="font-mono text-sky-300">ifc2postgis_qgis.zoning</code>.</p>
+          </div>
+          <button onclick="copyPythonSnippet()" class="self-start sm:self-auto rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 font-mono text-xs text-sky-300 hover:border-sky-400">
+            Copy Python Script
+          </button>
+        </div>
+
+        <pre id="python-code-block" class="overflow-x-auto rounded-xl border border-slate-800 bg-[#070B14] p-5 font-mono text-xs sm:text-sm leading-relaxed text-slate-200"><code><span class="text-sky-400">import</span> ifcopenshell
+<span class="text-sky-400">from</span> ifc2postgis.parser <span class="text-sky-400">import</span> build_geometry_settings, element_to_wkt, find_parent_global_id
+<span class="text-sky-400">from</span> ifc2postgis.database <span class="text-sky-400">import</span> connect, create_schema, insert_space
+<span class="text-sky-400">from</span> ifc2postgis_qgis.zoning <span class="text-sky-400">import</span> analyze_spaces
+
+<span class="text-slate-500"># 1. Initialize database schema with explicit 3D GeometryZ constraints</span>
+DB_URL = <span class="text-emerald-300">"postgresql://user:password@localhost:5432/bim_db"</span>
+conn = connect(DB_URL)
+create_schema(conn, schema=<span class="text-emerald-300">"public"</span>, srid=<span class="text-amber-300">4326</span>, drop=<span class="text-sky-400">False</span>)
+
+<span class="text-slate-500"># 2. Parse IFC elements in world coordinates using IfcOpenShell</span>
+ifc_file = ifcopenshell.open(<span class="text-emerald-300">"SOE.ifc"</span>)
+settings = build_geometry_settings()
+
+<span class="text-sky-400">for</span> space <span class="text-sky-400">in</span> ifc_file.by_type(<span class="text-emerald-300">"IfcSpace"</span>):
+    wkt_3d = element_to_wkt(space, settings)
+    storey_id = find_parent_global_id(space)
+    insert_space(conn, <span class="text-emerald-300">"public"</span>, <span class="text-amber-300">4326</span>, space.GlobalId, space.Name, space.LongName, storey_id, wkt_3d)
+
+<span class="text-slate-500"># 3. Run automated space zoning classification</span>
+stats = analyze_spaces(<span class="text-emerald-300">"SOE.ifc"</span>, DB_URL, schema=<span class="text-emerald-300">"public"</span>, srid=<span class="text-amber-300">4326</span>)
+<span class="text-sky-400">print</span>(<span class="text-emerald-300">f"Classified </span>{stats[<span class="text-emerald-300">'total'</span>]}<span class="text-emerald-300"> spaces:"</span>, stats[<span class="text-emerald-300">'by_type'</span>])</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURE & AUDIENCE COMPARISON TABLE -->
+  <section id="comparison" class="py-20 border-b border-slate-800/80">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-teal-400">Architecture Matrix</p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">Compare the Three Products</h2>
+        <p class="mt-3 text-base text-slate-400">All three interfaces share the same battle-tested core parser and PostgreSQL schema.</p>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-[#111827] shadow-xl">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 bg-slate-900/90 text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <th class="py-4 px-6">Capability</th>
+              <th class="py-4 px-6 text-sky-400">Python Package</th>
+              <th class="py-4 px-6 text-teal-300">CLI Tool</th>
+              <th class="py-4 px-6 text-emerald-400">QGIS Desktop Plugin</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 text-sm text-slate-300">
+            <tr class="hover:bg-slate-800/30 transition-colors">
+              <td class="py-4 px-6 font-semibold text-white">Target Audience</td>
+              <td class="py-4 px-6">Spatial Data Engineers &amp; Backend Devs</td>
+              <td class="py-4 px-6">DevOps, SysAdmins &amp; Pipeline Engineers</td>
+              <td class="py-4 px-6">Architects, Urban Planners &amp; GIS Analysts</td>
+            </tr>
+            <tr class="hover:bg-slate-800/30 transition-colors">
+              <td class="py-4 px-6 font-semibold text-white">User Interface</td>
+              <td class="py-4 px-6 font-mono text-xs">Python 3.13+ Functions &amp; Modules</td>
+              <td class="py-4 px-6 font-mono text-xs">Click Terminal Flags (--input, --db-url)</td>
+              <td class="py-4 px-6 font-mono text-xs">PyQT6 Graphical Dialog in QGIS (&ge;3.28)</td>
+            </tr>
+            <tr class="hover:bg-slate-800/30 transition-colors">
+              <td class="py-4 px-6 font-semibold text-white">Automation Support</td>
+              <td class="py-4 px-6">Full programmatic &amp; microservice integration</td>
+              <td class="py-4 px-6">Shell scripts, cron jobs &amp; CI/CD runners</td>
+              <td class="py-4 px-6">Interactive one-click desktop execution</td>
+            </tr>
+            <tr class="hover:bg-slate-800/30 transition-colors">
+              <td class="py-4 px-6 font-semibold text-white">Zoning Analysis</td>
+              <td class="py-4 px-6"><span class="rounded bg-sky-500/10 px-2 py-0.5 font-mono text-xs text-sky-300">analyze_spaces()</span> API</td>
+              <td class="py-4 px-6 text-slate-400">Schema &amp; geometry ingestion focus</td>
+              <td class="py-4 px-6"><span class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-xs text-emerald-300">Built-in GUI Checkbox &amp; Report</span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/30 transition-colors">
+              <td class="py-4 px-6 font-semibold text-white">Best Use Case</td>
+              <td class="py-4 px-6">Custom GeoBIM ETL &amp; web APIs</td>
+              <td class="py-4 px-6">Automated overnight multi-building loads</td>
+              <td class="py-4 px-6">Visualizing 3D models &amp; zoning in QGIS</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE 4-TABLE POSTGIS RELATIONAL SCHEMA EXPLORER -->
+  <section id="schema" class="py-20 blueprint-grid border-b border-slate-800/80">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Relational Spatial Architecture</p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">Interactive 4-Table PostGIS Schema</h2>
+        <p class="mt-3 text-base text-slate-400">
+          Click any table in the IFC hierarchy below to inspect its exact PostgreSQL DDL, <code class="font-mono text-emerald-300">GeometryZ</code> column definition, and immutable <code class="font-mono text-sky-300">global_id</code> foreign key constraints.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left: Interactive Hierarchy Selector Cards -->
+        <div class="lg:col-span-5 space-y-3">
+          <button onclick="selectSchemaTable('ifc_site')" id="schema-card-ifc_site" class="schema-card w-full text-left rounded-xl border border-emerald-500 bg-emerald-500/10 p-4 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-sm font-bold text-emerald-300">1. ifc_site</span>
+              <span class="rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-300">IfcSite (Root)</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-300">Top-level terrain &amp; project site boundary in 3D coordinates.</p>
+          </button>
+
+          <div class="pl-4 border-l-2 border-slate-700 space-y-3">
+            <button onclick="selectSchemaTable('ifc_building')" id="schema-card-ifc_building" class="schema-card w-full text-left rounded-xl border border-slate-800 bg-[#111827] p-4 hover:border-slate-600 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-sm font-bold text-sky-400">2. ifc_building</span>
+                <span class="rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-400">FK &rarr; site_global_id</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-400">Building envelope linked 1:N to parent <code class="font-mono">ifc_site</code>.</p>
+            </button>
+
+            <div class="pl-4 border-l-2 border-slate-700 space-y-3">
+              <button onclick="selectSchemaTable('ifc_storey')" id="schema-card-ifc_storey" class="schema-card w-full text-left rounded-xl border border-slate-800 bg-[#111827] p-4 hover:border-slate-600 transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-sm font-bold text-sky-400">3. ifc_storey</span>
+                  <span class="rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-400">FK &rarr; building_global_id</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-400">Floor levels with <code class="font-mono text-amber-300">elevation DOUBLE PRECISION</code>.</p>
+              </button>
+
+              <div class="pl-4 border-l-2 border-slate-700">
+                <button onclick="selectSchemaTable('ifc_space')" id="schema-card-ifc_space" class="schema-card w-full text-left rounded-xl border border-slate-800 bg-[#111827] p-4 hover:border-slate-600 transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-sm font-bold text-teal-300">4. ifc_space</span>
+                    <span class="rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-400">FK &rarr; storey_global_id</span>
+                  </div>
+                  <p class="mt-1 text-xs text-slate-400">Rooms &amp; zones with <code class="font-mono">name</code>, <code class="font-mono">long_name</code> &amp; 3D geometry.</p>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SRID Explainer Callout -->
+          <div class="mt-6 rounded-xl border border-slate-800 bg-slate-900/90 p-4 text-xs leading-relaxed text-slate-300">
+            <div class="font-semibold text-white mb-1 flex items-center gap-2">
+              <svg class="h-4 w-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              Local Cartesian (SRID 0) vs. Projected CRS
+            </div>
+            Use <code class="font-mono text-amber-300">--srid 0</code> for un-georeferenced architectural models authored around local <code class="font-mono">(0,0,0)</code> origins, or pass <code class="font-mono text-emerald-300">4326</code> (WGS 84) / <code class="font-mono text-emerald-300">32633</code> (UTM) for georeferenced site integration.
+          </div>
+        </div>
+
+        <!-- Right: Live PostgreSQL DDL Viewer -->
+        <div class="lg:col-span-7 rounded-2xl border border-slate-700/80 bg-[#070B14] overflow-hidden shadow-2xl">
+          <div class="flex items-center justify-between bg-slate-900 px-5 py-3 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-semibold text-emerald-400" id="ddl-table-title">CREATE TABLE public.ifc_site</span>
+            </div>
+            <button onclick="copyCurrentDdl()" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1 font-mono text-xs text-slate-200 hover:border-emerald-400 hover:text-emerald-300 transition-all">
+              Copy SQL DDL
+            </button>
+          </div>
+          <pre id="ddl-code-display" class="p-6 font-mono text-xs sm:text-sm leading-relaxed text-slate-200 overflow-x-auto"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REAL-WORLD BENCHMARK & ZONING ANALYTICS SECTION -->
+  <section id="benchmarks" class="py-20 border-b border-slate-800/80">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left: SOE.ifc Stats & AEC Compatibility -->
+        <div class="lg:col-span-6">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Validated Benchmark</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">Tested on Real Multi-Storey BIM Models (<code class="font-mono text-sky-400">SOE.ifc</code>)</h2>
+          <p class="mt-4 text-sm sm:text-base leading-relaxed text-slate-300">
+            Validated against the 20 MB <code class="font-mono text-slate-200">SOE.ifc</code> architectural dataset—extracting complete spatial hierarchies and automatically classifying 105 distinct building spaces for urban planning and Floor Area Ratio (FAR) compliance.
+          </p>
+
+          <!-- 4 Metric Boxes -->
+          <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-xl border border-slate-800 bg-[#111827] p-4 text-center">
+              <div class="font-mono text-2xl font-extrabold text-sky-400">1</div>
+              <div class="mt-1 text-xs font-medium text-slate-400">IfcSite</div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-[#111827] p-4 text-center">
+              <div class="font-mono text-2xl font-extrabold text-teal-300">1</div>
+              <div class="mt-1 text-xs font-medium text-slate-400">IfcBuilding</div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-[#111827] p-4 text-center">
+              <div class="font-mono text-2xl font-extrabold text-amber-300">3</div>
+              <div class="mt-1 text-xs font-medium text-slate-400">IfcStoreys</div>
+            </div>
+            <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-center">
+              <div class="font-mono text-2xl font-extrabold text-emerald-400">105</div>
+              <div class="mt-1 text-xs font-medium text-emerald-200">IfcSpaces</div>
+            </div>
+          </div>
+
+          <!-- Multi-AEC Software Compatibility Badges -->
+          <div class="mt-8">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Compatible with IFC Exports From:</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200">Graphisoft ArchiCAD</span>
+              <span class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200">Autodesk Revit</span>
+              <span class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200">Trimble SketchUp</span>
+              <span class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200">Autodesk InfraWorks</span>
+              <span class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200">Autodesk Civil 3D</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Automated Space Zoning Breakdown Bars -->
+        <div class="lg:col-span-6 rounded-2xl border border-slate-800 bg-[#111827] p-6 sm:p-8 shadow-xl">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="text-lg font-bold text-white">Automated Space Zoning Breakdown</h3>
+              <p class="text-xs text-slate-400">Output from <code class="font-mono text-emerald-300">ifc2postgis_qgis/zoning.py</code> on 105 spaces</p>
+            </div>
+            <span class="rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">100% Classified</span>
+          </div>
+
+          <div class="space-y-5">
+            <!-- Bar 1: Residential -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-emerald-300">Residential (Apartments, Bedrooms, Living)</span>
+                <span class="font-mono text-white">42 spaces (40.0%)</span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-500" style="width: 40%"></div>
+              </div>
+            </div>
+
+            <!-- Bar 2: Commercial -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-sky-300">Commercial (Shops, Offices, Conference)</span>
+                <span class="font-mono text-white">31 spaces (29.5%)</span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-sky-400" style="width: 29.5%"></div>
+              </div>
+            </div>
+
+            <!-- Bar 3: Other -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-300">Other (Corridors, Lobbies, Utility)</span>
+                <span class="font-mono text-white">17 spaces (16.2%)</span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-slate-400" style="width: 16.2%"></div>
+              </div>
+            </div>
+
+            <!-- Bar 4: Industrial -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-amber-300">Industrial (Workshops, Plant, Storage)</span>
+                <span class="font-mono text-white">15 spaces (14.3%)</span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-amber-400" style="width: 14.3%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <span>Unit Test Coverage: <strong class="text-emerald-400">21/21 Pytest Passing</strong></span>
+            <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-400 hover:underline">
+              Explore Test Suite &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#070B14] py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-slate-800/80">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-lg font-bold text-white">ifc2<span class="text-emerald-400">postgis</span></span>
+            <span class="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">v0.1.0</span>
+          </div>
+          <p class="mt-2 max-w-md text-xs text-slate-400">
+            Open-source Python library, CLI converter, and QGIS Desktop Plugin bridging Industry Foundation Classes (IFC) and PostgreSQL/PostGIS.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-6 text-xs font-semibold text-slate-300">
+          <a href="https://github.com/Daniell22-dot/Ifc2postGIS" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">GitHub Repository</a>
+          <a href="https://plugins.qgis.org" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">QGIS Plugins Repository</a>
+          <a href="#schema" class="hover:text-sky-400 transition-colors">PostGIS Schema Docs</a>
+          <a href="#interactive-demo" class="hover:text-sky-400 transition-colors">Quickstart Sandbox</a>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>Released under the <span class="text-slate-300 font-medium">MIT License</span>. Free for academic, municipal, and commercial GeoBIM workflows.</p>
+        <p class="font-mono">Built with Python 3.13 &bull; IfcOpenShell &bull; PostGIS &bull; QGIS</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE JAVASCRIPT -->
+  <script>
+    // Safe Clipboard Utility using execCommand fallback
+    function copyTextToClipboard(text, message) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast(message || 'Copied to clipboard!');
+      } catch (err) {
+        showToast('Unable to copy text');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    // Mobile Menu Toggle
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    });
+
+    // Hero Quick-Install Switcher
+    const quickInstallData = {
+      qgis: {
+        prompt: 'QGIS',
+        cmd: 'QGIS Desktop → Plugins → Manage and Install Plugins → Search "ifc2postgis"',
+        copyText: 'ifc2postgis'
+      },
+      cli: {
+        prompt: 'CLI $',
+        cmd: 'git clone https://github.com/Daniell22-dot/Ifc2postGIS.git && cd Ifc2postGIS && poetry install',
+        copyText: 'git clone https://github.com/Daniell22-dot/Ifc2postGIS.git && cd Ifc2postGIS && poetry install'
+      },
+      python: {
+        prompt: 'PY >>>',
+        cmd: 'from ifc2postgis.parser import process_ifc; process_ifc("SOE.ifc", db_url, srid=4326)',
+        copyText: 'from ifc2postgis.parser import process_ifc; process_ifc("SOE.ifc", db_url, srid=4326)'
+      }
+    };
+    let currentQiKey = 'qgis';
+
+    function setQuickInstall(key) {
+      currentQiKey = key;
+      document.querySelectorAll('.qi-tab').forEach(btn => {
+        btn.className = 'qi-tab rounded-lg border border-transparent py-2 px-3 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all';
+      });
+      const activeBtn = document.getElementById(`qi-tab-${key}`);
+      activeBtn.className = 'qi-tab rounded-lg bg-emerald-500/15 border border-emerald-500/40 py-2 px-3 text-xs sm:text-sm font-semibold text-emerald-300 transition-all';
+
+      document.getElementById('qi-prompt').textContent = quickInstallData[key].prompt;
+      document.getElementById('qi-command').textContent = quickInstallData[key].cmd;
+    }
+
+    function copyQuickInstall() {
+      copyTextToClipboard(quickInstallData[currentQiKey].copyText, 'Install snippet copied!');
+    }
+
+    // Interactive Sandbox Tabs
+    function switchDemoTab(tab) {
+      document.querySelectorAll('.demo-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`demo-panel-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.demo-tab-btn').forEach(b => {
+        b.className = 'demo-tab-btn rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all';
+      });
+      const activeColor = tab === 'qgis' ? 'bg-emerald-500 text-slate-950' : (tab === 'cli' ? 'bg-teal-400 text-slate-950' : 'bg-sky-400 text-slate-950');
+      document.getElementById(`demo-btn-${tab}`).className = `demo-tab-btn rounded-lg ${activeColor} px-4 py-2 text-xs sm:text-sm font-semibold transition-all`;
+    }
+
+    function activateDemoTab(tab) {
+      switchDemoTab(tab);
+      document.getElementById('interactive-demo').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // QGIS Plugin Simulator Logic
+    const sampleFiles = [
+      'D:/GeoBIM_Projects/SOE.ifc',
+      'C:/AEC_Models/Revit_Hospital_Wing.ifc',
+      '/Users/planner/ArchiCAD_MixedUse_Tower.ifc'
+    ];
+    let fileIdx = 0;
+
+    function cycleIfcFile() {
+      fileIdx = (fileIdx + 1) % sampleFiles.length;
+      document.getElementById('qgis-ifc-input').value = sampleFiles[fileIdx];
+    }
+
+    function runQgisSimulation() {
+      const file = document.getElementById('qgis-ifc-input').value.split('/').pop();
+      const srid = document.getElementById('qgis-srid-select').value;
+      const schema = document.getElementById('qgis-schema-input').value || 'public';
+      const runZoning = document.getElementById('qgis-zoning-check').checked;
+      const dropTables = document.getElementById('qgis-drop-check').checked;
+
+      const logBox = document.getElementById('qgis-log-output');
+      document.getElementById('qgis-canvas-badge').textContent = `4 Layers Active (${schema})`;
+
+      logBox.innerHTML = `
+        <div class="text-emerald-400 font-semibold">&#10003; Conversion Complete: ${file} &rarr; ${schema} (SRID: ${srid})</div>
+        <div class="text-slate-400 mt-1">${dropTables ? '[DROP] Existing tables recreated. ' : ''}Loaded: ifc_site, ifc_building, ifc_storey, ifc_space (GeometryZ)</div>
+        <div class="text-sky-300 mt-1">${runZoning ? 'Zoning Summary: Residential: 42 | Commercial: 31 | Industrial: 15 | Other: 17' : 'Zoning analysis skipped (checkbox unchecked).'}</div>
+      `;
+      showToast('QGIS Plugin conversion simulated!');
+    }
+
+    // CLI Simulator Logic
+    let currentCliSrid = '4326';
+
+    function setCliSrid(srid) {
+      currentCliSrid = srid;
+      document.querySelectorAll('.cli-srid-btn').forEach(b => {
+        b.className = 'cli-srid-btn rounded-lg border border-slate-700 bg-slate-900 py-2 font-mono text-xs text-slate-400';
+      });
+      document.getElementById(`cli-srid-${srid}`).className = 'cli-srid-btn rounded-lg border border-teal-400 bg-teal-500/15 py-2 font-mono text-xs font-semibold text-teal-300';
+      updateCliCommand();
+    }
+
+    function updateCliCommand() {
+      const schema = document.getElementById('cli-schema-select').value;
+      const drop = document.getElementById('cli-drop-toggle').checked ? ' --drop' : '';
+      const cmd = `ifc2postgis --input SOE.ifc --db-url "postgresql://user:pass@localhost:5432/bim_db" --srid ${currentCliSrid} --schema ${schema}${drop}`;
+      document.getElementById('cli-live-cmd').textContent = cmd;
+    }
+
+    function runCliSimulation() {
+      const schema = document.getElementById('cli-schema-select').value;
+      const drop = document.getElementById('cli-drop-toggle').checked;
+      const logs = document.getElementById('cli-terminal-logs');
+      logs.innerHTML = `
+        <div>[INFO] Opening IFC model: SOE.ifc (IFC2X3)...</div>
+        <div>[INFO] Configuring IfcOpenShell geometry settings (USE_WORLD_COORDINATES=True)...</div>
+        <div>[INFO] Validated SRID=${currentCliSrid} and schema='${schema}'</div>
+        ${drop ? '<div class="text-amber-300">[WARN] --drop enabled: Dropping existing PostGIS tables in schema \'' + schema + '\'...</div>' : ''}
+        <div>[DB]   Created 4 relational tables (${schema}.ifc_site, ifc_building, ifc_storey, ifc_space)</div>
+        <div>[PARSE] Extracted 1 IfcSite, 1 IfcBuilding, 3 IfcBuildingStorey, 105 IfcSpace</div>
+        <div class="text-emerald-400 font-semibold">[DONE] Successfully committed 110 3D GeometryZ features to PostGIS in 1.38s.</div>
+      `;
+      showToast('CLI execution completed!');
+    }
+
+    function copyCliCommand() {
+      const cmd = document.getElementById('cli-live-cmd').textContent;
+      copyTextToClipboard(cmd, 'CLI command copied!');
+    }
+
+    function copyPythonSnippet() {
+      const code = document.getElementById('python-code-block').innerText;
+      copyTextToClipboard(code, 'Python snippet copied!');
+    }
+
+    // Interactive 4-Table PostGIS DDL Explorer
+    const schemaDdlData = {
+      ifc_site: {
+        title: 'CREATE TABLE public.ifc_site',
+        sql: `-- Root parent table representing IfcSite entities
+CREATE TABLE IF NOT EXISTS public.ifc_site (
+    id          SERIAL PRIMARY KEY,
+    global_id   TEXT UNIQUE NOT NULL,          -- 22-char immutable IFC GlobalId
+    name        TEXT,                          -- Site designation
+    geom        geometry(GeometryZ, 4326)      -- Native 3D Z-coordinate geometry
+);
+
+CREATE INDEX idx_ifc_site_geom ON public.ifc_site USING GIST (geom);`
+      },
+      ifc_building: {
+        title: 'CREATE TABLE public.ifc_building',
+        sql: `-- Buildings linked to parent IfcSite via global_id
+CREATE TABLE IF NOT EXISTS public.ifc_building (
+    id              SERIAL PRIMARY KEY,
+    global_id       TEXT UNIQUE NOT NULL,
+    name            TEXT,
+    site_global_id  TEXT REFERENCES public.ifc_site(global_id) ON DELETE CASCADE,
+    geom            geometry(GeometryZ, 4326)  -- 3D Building envelope geometry
+);
+
+CREATE INDEX idx_ifc_building_geom ON public.ifc_building USING GIST (geom);`
+      },
+      ifc_storey: {
+        title: 'CREATE TABLE public.ifc_storey',
+        sql: `-- Building storeys with elevation metadata (IfcBuildingStorey)
+CREATE TABLE IF NOT EXISTS public.ifc_storey (
+    id                  SERIAL PRIMARY KEY,
+    global_id           TEXT UNIQUE NOT NULL,
+    name                TEXT,                  -- e.g., "Ground Floor", "Level 02"
+    elevation           DOUBLE PRECISION,      -- Storey Z-elevation in project units
+    building_global_id  TEXT REFERENCES public.ifc_building(global_id) ON DELETE CASCADE,
+    geom                geometry(GeometryZ, 4326)
+);
+
+CREATE INDEX idx_ifc_storey_geom ON public.ifc_storey USING GIST (geom);`
+      },
+      ifc_space: {
+        title: 'CREATE TABLE public.ifc_space',
+        sql: `-- Individual rooms & functional zones (IfcSpace)
+CREATE TABLE IF NOT EXISTS public.ifc_space (
+    id                SERIAL PRIMARY KEY,
+    global_id         TEXT UNIQUE NOT NULL,
+    name              TEXT,                    -- Space number / room code
+    long_name         TEXT,                    -- Descriptive usage (used by zoning.py)
+    storey_global_id  TEXT REFERENCES public.ifc_storey(global_id) ON DELETE CASCADE,
+    geom              geometry(GeometryZ, 4326)
+);
+
+CREATE INDEX idx_ifc_space_geom ON public.ifc_space USING GIST (geom);`
+      }
+    };
+
+    let currentSchemaTable = 'ifc_site';
+
+    function selectSchemaTable(tableKey) {
+      currentSchemaTable = tableKey;
+      document.querySelectorAll('.schema-card').forEach(card => {
+        card.className = 'schema-card w-full text-left rounded-xl border border-slate-800 bg-[#111827] p-4 hover:border-slate-600 transition-all';
+      });
+      const activeCard = document.getElementById(`schema-card-${tableKey}`);
+      activeCard.className = 'schema-card w-full text-left rounded-xl border border-emerald-500 bg-emerald-500/10 p-4 transition-all';
+
+      document.getElementById('ddl-table-title').textContent = schemaDdlData[tableKey].title;
+      document.getElementById('ddl-code-display').textContent = schemaDdlData[tableKey].sql;
+    }
+
+    function copyCurrentDdl() {
+      copyTextToClipboard(schemaDdlData[currentSchemaTable].sql, `${currentSchemaTable} SQL DDL copied!`);
+    }
+
+    // Initialize default DDL view on load
+    selectSchemaTable('ifc_site');
+  </script>
+</body>
+</html>

@@ -27,7 +27,7 @@ The screenshots below show the plugin interface and example output. They are ill
 
 - **QPIP Auto-Install**: No manual pip install needed - QPIP automatically manages Python dependencies
 - **PostGIS Auto-Creation**: Works on Neon, Supabase, local PostgreSQL - automatic extension creation and table setup
-- **Building Footprint Extraction**: Polygons for routing, points for detail - extracts site, building, storey, and space data from IFC
+- **IFC Vertex Export**: Writes IFC element vertices as `MULTIPOINT Z` geometries in PostGIS
 - **Reparse IFC**: Re-convert without QGIS restart - updates existing tables with new IFC data
 - **CRS/SRID Change**: Update coordinate system easily - supports Neon, Supabase, and local PostgreSQL spatial reference systems
 - **Scrollable Log**: See conversion progress and errors in real-time
@@ -77,7 +77,8 @@ python -m pip install -e .
 | **Coordinate Reference System (CRS)** | Select the EPSG code for your data (e.g., `EPSG:4326` for WGS84) |
 | **Use local coordinates (SRID 0)** | Enable if you don't want to use a geographic CRS |
 | **Drop existing tables** | Recreate target tables before conversion. This can delete existing data; back up the target schema first. |
-| **Run room analysis on spaces** | Enable to analyze room spaces and areas |
+
+The dialog currently includes a room-analysis checkbox, but those results are not validated and are not documented here as a supported output. Leave it unchecked if you need predictable conversion results.
 
 ### 3. Running the Conversion
 
@@ -91,24 +92,18 @@ python -m pip install -e .
 After successful conversion, click **Load into QGIS** to add the converted layers to your map canvas.
 
 The following layers will be loaded:
-- `ifc_site` - Site boundary polygon
-- `ifc_building` - Building footprint polygon
-- `ifc_storey` - Storey (floor) polygons
-- `ifc_space` - Space polygons inside buildings
+- `ifc_site` - IFC site vertex points
+- `ifc_building` - IFC building vertex points
+- `ifc_storey` - IFC storey vertex points
+- `ifc_space` - IFC space vertex points
 
-### 5. Room Analysis
+The geometry is currently exported as `MULTIPOINT Z` from IfcOpenShell's vertex buffer. These are point geometries, not reconstructed building surfaces or solids; the browser's 3D model preview is a separate visualization.
 
-If you enabled "Run room analysis on spaces", the plugin will:
-- Analyze the spatial properties of rooms
-- Provide statistics on total spaces, by type
-- Display room names and areas
-- Output results in a scrollable log panel
-
-### 6. Taking Screenshots
+### 5. Taking Screenshots
 
 Click **Take Screenshot** to capture a screenshot of the QGIS map canvas with your converted layers loaded.
 
-### 7. Reparse IFC
+### 6. Reparse IFC
 
 Click **Reparse IFC** to re-run the conversion with your current settings without restarting QGIS. This is useful if you've changed CRS or other settings after the initial conversion.
 
@@ -120,12 +115,14 @@ The plugin creates the following tables in PostgreSQL/PostGIS:
 
 | Table | Description | Key Columns |
 |-------|-------------|-----------|
-| `ifc_site` | Site boundary | `id`, `geom` (POINT/POLYGON) |
-| `ifc_building` | Building footprint | `id`, `elem_id`, `name`, `elem_type`, `geom` |
-| `ifc_storey` | Storey/floor | `id`, `elem_id`, `name`, `elem_type`, `geom`, `occupancy` |
-| `ifc_space` | Interior spaces | `id`, `elem_id`, `name`, `elem_type`, `area`, `volume`, `geom` |
+| `ifc_site` | IFC site | `id`, `global_id`, `name`, `geom` |
+| `ifc_building` | IFC building | `id`, `global_id`, `name`, `site_global_id`, `geom` |
+| `ifc_storey` | IFC storey | `id`, `global_id`, `name`, `elevation`, `building_global_id`, `geom` |
+| `ifc_space` | IFC space | `id`, `global_id`, `name`, `long_name`, `storey_global_id`, `geom` |
 
-### IEC/Hierarchy
+Each non-null `geom` value is currently a `MULTIPOINT Z` geometry containing the element's extracted vertices.
+
+### IFC Hierarchy
 
 The plugin extracts the following IFC hierarchy:
 - **Site** → contains **Building(s)**
@@ -198,7 +195,6 @@ ifc2postgis_qgis/
 ├── __init__.py       # Package init
 ├── dialog.py         # GUI dialog (main UI)
 ├── plugin.py         # Plugin entry point
-├── zoning.py         # Room analysis module
 ├── parser.py         # IFC parsing module
 ├── requirements.txt  # Python dependencies
 ├── icon.png          # Plugin icon
@@ -212,14 +208,7 @@ ifc2postgis_qgis/
 - Initial release with core conversion features
 - QPIP auto-install support
 - PostGIS auto-creation for Neon, Supabase, local PostgreSQL
-- Building footprint extraction
+- IFC vertex export as MULTIPOINT Z geometry
 - Reparse IFC capability
 - CRS/SRID change support
 - Scrollable conversion log
-
-### Planned Features (Future)
-- Advanced room analysis with area/volume calculations
-- IFC 4x support
-- Web-based configuration interface
-- Multi-database support (MySQL, SQLite)
-- API endpoint for programmatic conversion

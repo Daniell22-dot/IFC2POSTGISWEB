@@ -1,7 +1,7 @@
 {
   "name": "ifc2postgis-website",
   "version": "1.0.0",
-  "description": "Multi-page marketing website for ifc2postgis QGIS plugin",
+  "description": "ifc2postgis marketing website with a Three.js SOE campus model preview",
   "type": "module",
   "scripts": {
     "start": "react-scripts start",
@@ -10,13 +10,14 @@
     "eject": "react-scripts eject"
   },
   "dependencies": {
+    "3d-tiles-renderer": "^0.5.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.22.1",
     "@mui/material": "^5.15.0",
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.4",
-    "three": "^0.158.0"
+    "three": "^0.167.0"
   },
   "devDependencies": {
     "@types/react": "^18.0.0",
