@@ -62,7 +62,7 @@ function App() {
             GitHub
           </a>
           <a
-            href="https://plugins.qgis.org/plugins/ifc2postgis/"
+            href="https://plugins.qgis.org/plugins/ifc2postgis_qgis/"
             target="_blank"
             style={styles.socialLink}
           >
