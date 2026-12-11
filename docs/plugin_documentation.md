@@ -44,7 +44,7 @@ The screenshots below show the plugin interface and example output. They are ill
 
 ### Manual Installation
 
-1. Download the latest release from: https://plugins.qgis.org/plugins/ifc2postgis/
+1. Download the latest release from: https://plugins.qgis.org/plugins/ifc2postgis_qgis/version/
 2. In QGIS, go to **Plugins** → **Install Plugins from ZIP**
 3. Select the downloaded `.zip` file
 4. Click **Install plugin**
